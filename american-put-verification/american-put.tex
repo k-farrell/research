@@ -1,0 +1,634 @@
+% Standalone LaTeX source. Run: tectonic american-put.tex
+\documentclass[11pt,letterpaper]{article}
+\usepackage[width=6.05in,height=8.76in,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={A proposed counterexample to European representation of the American put},
+  pdfsubject={Optimal stopping in the Black--Scholes model},
+  pdfkeywords={American put, European representation, optimal stopping, Black--Scholes},
+  bookmarksnumbered=true
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{examplecor}{Corollary of Proposition~\ref{prop:long}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\art}[2]{\href{https://doi.org/#1}{#2}}
+\allowdisplaybreaks[1]
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\setlength{\emergencystretch}{1em}
+\linespread{1.054}
+\raggedbottom
+
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries A proposed counterexample to European\\[3pt]
+  representation of the American put\par}
+  \vspace{1.0em}
+  {\normalsize Draft for mathematical review \quad 17 December 2026\par}
+\end{center}
+
+\begin{abstract}
+Can a European claim dominate the exercise payoff of an American put
+and agree with its value throughout the continuation region? We propose
+a counterexample in the Black--Scholes model without dividends.
+For extremely small positive $2r/\sigma^2$ and a sufficiently long
+finite horizon, the argument tests every measurable terminal payoff
+with finite prices at a single stock price. A uniform stopping
+estimate involves the logarithm of the normal distribution function.
+Positivity of the excess European payoff imposes a bound at complex
+times incompatible with the complex zeros of the distribution function.
+A separate analyticity argument extends the proposed result to
+every positive maturity. The bound leaves ordinary market parameters open.
+\end{abstract}
+
+\noindent\textit{Keywords.} American put, optimal stopping, European representation,
+Black--Scholes model.\\
+\textit{Mathematics Subject Classification (2020).} 60G40, 91G20.
+
+\section{Introduction and main result}\label{sec:main}
+
+Consider a stock with risk-neutral dynamics
+$\mathrm{d}S_u=rS_u\dd u+\sigma S_u\dd W_u$ and no dividends, where
+$r,\sigma>0$ and $W$ is a standard Brownian motion. For strike $K>0$
+and time to maturity $v\in[0,T]$, write $G(S)=(K-S)^+$ and
+\[
+ V(v,S)=\sup_{\tau\le v}\E_S[e^{-r\tau}G(S_\tau)],
+ \qquad E_f(v,S)=e^{-rv}\E_S[f(S_v)].
+\]
+The supremum is over stopping times in the Brownian filtration.
+The subscript $S$ denotes the starting price. A measurable payoff $f$
+with finite prices throughout this domain
+\emph{represents} the put if, for every $S>0$ and $0\le v\le T$,
+\begin{equation}\label{eq:rep}
+ E_f(v,S)\ge G(S),\qquad
+ E_f(v,S)=V(v,S)\quad\text{whenever } V(v,S)>G(S).
+\end{equation}
+The same $f$ must work throughout the horizon. It may depend on
+$K,T,r$ and $\sigma$.
+
+\begin{theorem}\label{thm:main}
+Let $k=2r/\sigma^2$ and $L=\log(1/k)$. If
+\begin{equation}\label{eq:L}
+                 L\ge \exp(10^{12}),
+\end{equation}
+then for every $K,T>0$ there is no payoff satisfying \eqref{eq:rep}.
+\end{theorem}
+
+\begin{examplecor}
+Take $K=1$, $\sigma=\sqrt{2}$, $L=\exp(10^{12})$,
+$r=e^{-L}$ and $T=2L$. Then no payoff satisfies \eqref{eq:rep}.
+\end{examplecor}
+
+This finite example follows from Sections~\ref{sec:cost}--\ref{sec:complex}
+alone. Only the extension to arbitrary maturity uses Lemma~\ref{lem:analytic}.
+Condition~\eqref{eq:L} is sufficient and no sharp threshold is claimed.
+At $r=0$, $f=G$ works by convexity and optional sampling of the stock martingale.
+
+\paragraph{Related work.}
+Christensen, Kallsen and Lenga \cite[Definitions 2.1 and 2.3]{ckl}
+require equality on the connected component of continuation containing
+the starting point. For the put this gives exactly \eqref{eq:rep}.
+Indeed, at positive remaining time $V(v,S)>0$ for $S\ge K$. Below $K$,
+$V(v,S)-(K-S)$ is nondecreasing, since the put payoff is $1$-Lipschitz
+and $e^{-ru}S_u/S$ is a martingale of initial value one. Thus a
+horizontal segment joins each continuation point to $S=K$ within
+continuation, and the vertical segment along $S=K$ joins the slices.
+
+Jourdain and Martini \cite{jm01} studied the American claims embedded
+in European prices. Their subsequent work \cite{jm02} excluded a
+restricted family of candidates for the American put. The existence
+of a cheapest dominating measure and sufficient conditions for
+representation are distinct results in \cite[Theorems 3.1 and 3.2]{ckl}.
+Existence alone does not give equality in continuation. The numerical example
+uses $r=0.06$ and $\sigma=0.4$, hence $k=0.75$
+\cite[Section 4]{ckl}. Theorem~\ref{thm:main} leaves this case open.
+
+Hallmann \cite[Chapter 4]{hallmann} relates the stopping boundary
+for a class of representing claims to the method of images. Recent work
+on the exercise boundary studies first passage \cite{yan} and restrictions
+on closed forms \cite{rss}. The question in \eqref{eq:rep} allows an
+arbitrary measurable function of the terminal stock price.
+
+\paragraph{Proof strategy.}
+We first treat a horizon satisfying $\sigma^2 T/2\ge 2L$.
+Section~\ref{sec:cost} estimates a stopping cost in strict continuation.
+For a suitable stock price and a range of maturities the estimate contains
+$\log\Phi$, where $\Phi$ is the standard normal distribution function.
+Section~\ref{sec:complex} shows that a representing payoff would yield a
+holomorphic approximation to $\log\Phi$ with simultaneous bounds on a
+real interval and a complex disk. A zero of $\Phi$ contradicts these
+bounds. This gives the finite counterexample without any boundary
+regularity assumption. Section~\ref{sec:extend} extends the result to every
+positive maturity using the analyticity established in
+Appendix~\ref{app:analytic}.
+
+\section{A uniform estimate for the stopping problem}\label{sec:cost}
+
+Divide prices and spot by $K$ and put $t=\sigma^2v/2$,
+$U=\sigma^2T/2$ and $x=\log(K/S)$. In these units the discount rate
+is $k$, and the log inverse spot evolves as
+\[
+ X_u=x+mu+\sqrt{2}\,W_u,\qquad m=1-k,
+\]
+where $W$ now denotes a standard Brownian motion in the new time scale.
+Write $A(t,x)$, $P(t,x)$ and $C(t,x)$ for the normalized American put,
+European put and European call prices, respectively. Set
+\[
+ g(x)=(1-e^{-x})^+,\qquad B(t,x)=C(t,x)-(e^{-x}-1)^+\ge0.
+\]
+We work with the cost
+\begin{equation}\label{eq:cost}
+ D(t,x)=\frac{1-e^{-kt}+P(t,x)-A(t,x)}{k}.
+\end{equation}
+Put--call parity gives $P(t,y)-g(y)=e^{-kt}-1+B(t,y)$ in normalized
+units. Optional sampling of the discounted European put therefore gives
+\begin{equation}\label{eq:stop}
+ D(t,x)=\inf_{\tau\le t}\E\left[
+ \frac{1-e^{-k\tau}}{k}+\frac{e^{-k\tau}B(t-\tau,X_\tau)}{k}\right].
+\end{equation}
+Both terms are nonnegative. Taking $\tau=t$ gives
+$D(t,x)\le(1-e^{-kt})/k$, while immediate exercise costs $B(t,x)/k$.
+In particular,
+\[
+ A(t,x)-g(x)=B(t,x)-kD(t,x).
+\]
+It suffices for strict continuation to find a rule with cost below $B(t,x)/k$.
+
+Let $\varphi=\Phi'$ be the standard normal density. Throughout the proof
+assume \eqref{eq:L} and fix
+\begin{equation}\label{eq:scale}
+ M=10^8,\qquad x_0=L-M,\qquad t(s)=L+\sqrt{2L}\,s .
+\end{equation}
+The choice of scale can be seen from \eqref{eq:stop}. At $X_\tau=L+y$
+and $t=t(s)$ its second term is approximately $\Phi(s)e^{-y}$ for early
+stops. The mean time to reach this level from $x_0$ is approximately
+$M+y$ when $y>-M$. Minimizing $M+y+\Phi(s)e^{-y}$ suggests the
+following estimate.
+
+\begin{lemma}\label{lem:cost}
+For real $|s|\le8192$ one has $0<t(s)<2L$ and
+\begin{equation}\label{eq:real}
+ \left|D(t(s),x_0)-1-M-\log\Phi(s)\right|\le L^{-1/8},
+ \qquad A(t(s),x_0)>g(x_0).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $t=t(s)$, $a=\log\Phi(s)$, $d=M+a$, $h=L^{1/3}$ and
+$\delta=L^{-1/7}$. Integrating $\varphi$ over $[-8193,-8192]$ gives
+$-M/2\le a\le0$. In particular $M/2\le d\le M$. Throughout the
+estimates use $k=e^{-L}\le L^{-3}$ and $\log L\ge10^{12}$.
+
+\emph{Call estimate.}
+For $0\le u\le h$ and $|y|\le h$, put $v=t-u$ and $z=L+y>0$.
+Let $p=((1+k)v-z)/\sqrt{2v}$ and $q=p-\sqrt{2v}$. The European call
+formula gives
+\[
+ \frac{e^{-ku}B(v,z)}{k}
+ =e^{-y}e^{-ku}\big[\Phi(p)-e^{z-kv}\Phi(q)\big].
+\]
+Since $|v-L|\le8192\sqrt{2L}+h$, the identity
+\[
+ p-s=s\big(\sqrt{L/v}-1\big)+(kv-u-y)/\sqrt{2v}
+\]
+gives $|p-s|\le10L^{-1/6}$ and $q\le-\sqrt L/2$. Indeed,
+$v\ge L/2$ and $|\sqrt{L/v}-1|\le 2(2\cdot8192+1)/\sqrt L$.
+Using
+$e^{z-kv}\varphi(q)=\varphi(p)$ and the normal tail bound yields
+$e^{z-kv}\Phi(q)\le\varphi(p)/|q|$. Thus the factor multiplying
+$e^{-y}$ differs from $\Phi(s)$ by at most $20L^{-1/6}$. As
+$20e^{M/2}L^{-1/6}\le\delta$, we have
+\begin{equation}\label{eq:call}
+ (1-\delta)e^{a-y}\le \frac{e^{-ku}B(v,z)}{k}
+                  \le (1+\delta)e^{a-y}.
+\end{equation}
+
+\emph{Upper bound.}
+Start at $x_0$ and stop at the first hit of $L+a$, capped at $t$.
+Then $\E\tau\le d/m$ since $X_\tau\le L+a$ and $\E W_\tau=0$.
+On a hit by $h$, the second term of \eqref{eq:stop} is at most
+$1+\delta$ by \eqref{eq:call}. On a later hit it is at most $e^{-a}$
+since $C(v,z)\le e^{-z}$, and at expiry it vanishes. Markov's inequality
+gives $\Prob(\tau>h)\le d/(mh)$. Hence
+\[
+ D(t,x_0)\le d/m+1+\delta+e^{M/2}d/(mh)\le1+d+3\delta .
+\]
+Here $m\ge1/2$, so $d/m-d\le2ML^{-3}$ and the late-hit contribution
+is at most $2Me^{M/2}L^{-1/3}$. Each is below $\delta$.
+
+\pagebreak[3]
+\emph{Lower bound.}
+It suffices to consider $\E\tau\le4M$ since the first term in
+\eqref{eq:stop} is at least $e^{-kt}\tau$. Write $Y=X_\tau-L$ and
+$G_0=\{\tau+|Y|\le h\}$. From $Y=-M+m\tau+\sqrt{2}W_\tau$
+and $\E W_\tau^2=\E\tau$ we have
+$\E(\tau+|Y|)\le9M+\sqrt{8M}\le10M$. In particular,
+$\Prob(G_0^c)\le10M/h$. The error in restricting the tangent bound
+$e^{a-Y}\ge1+a-Y$ to $G_0$ is controlled by
+\[
+ \begin{aligned}
+ \E[(1+a-Y)^+\mathbf{1}_{G_0^c}]
+ &\le (1+M)\Prob(G_0^c)+\sqrt{8M\Prob(G_0^c)}\\
+ &\le10M(1+M)L^{-1/3}+\sqrt{80}\,M L^{-1/6}<\delta .
+ \end{aligned}
+\]
+The first line uses Cauchy--Schwarz on the stopped Brownian motion.
+By \eqref{eq:call} on $G_0$ and nonnegativity elsewhere, the expected
+cost is at least
+\[
+ e^{-kt}\E\tau+(1-\delta)(1+d-m\E\tau-\delta)
+       \ge (1-\delta)(1+d-\delta),
+\]
+where the coefficient $e^{-kt}-(1-\delta)m$ of $\E\tau$ is nonnegative
+since $kt\le 2L^{-2}\le\delta$. The two bounds imply the claimed error
+since $(M+3)\delta\le L^{-1/8}$. Finally, \eqref{eq:call} gives an
+immediate stopping cost of at least $(1-\delta)e^d$, strictly more
+than the upper bound. This proves strict continuation.
+\end{proof}
+
+\section{The obstruction at complex times}\label{sec:complex}
+
+We now isolate the part of the argument that requires only a single
+stock price. For a normalized payoff $h$ define
+$\mathcal{P}_t h(x)=e^{-kt}\E_x[h(X_t)]$.
+
+\begin{proposition}\label{prop:long}
+There is no measurable $h\ge g$ for which
+\begin{equation}\label{eq:single}
+       \mathcal{P}_{t(s)}h(x_0)=A(t(s),x_0),
+       \qquad s\in[-8192,8192].
+\end{equation}
+In particular, Theorem~\ref{thm:main} holds whenever $U\ge2L$.
+\end{proposition}
+
+To see the last assertion, if $f$ satisfies \eqref{eq:rep}, then
+$h(y)=f(Ke^{-y})/K$ dominates $g(y)$ by the condition at expiry.
+Lemma~\ref{lem:cost} places the entire interval in \eqref{eq:single}
+in strict continuation. Even if domination were imposed only at positive
+remaining times, Gaussian approximation at Lebesgue points would yield
+$h\ge g$ almost everywhere. Finiteness of one absolute Gaussian integral
+ensures local integrability and controls the tails as time decreases to
+zero. Null sets do not affect \eqref{eq:single}.
+
+\subsection{A bound from positivity}
+
+Suppose \eqref{eq:single} holds and let
+$H(t,x)=\mathcal{P}_t((h-g)/k)(x)$. By \eqref{eq:cost}, on the real
+interval $|s|\le8192$,
+\begin{equation}\label{eq:premium}
+ H(t(s),x_0)=\frac{A(t(s),x_0)-P(t(s),x_0)}{k}
+            =\frac{1-e^{-kt(s)}}{k}-D(t(s),x_0)\in[0,2L].
+\end{equation}
+Subtracting the European put is essential to the estimate. The residual
+payoff remains nonnegative, and after division by $k$ the bound on its
+price is linear in $L$. Applying the same procedure to the full payoff
+would give a bound of order $1/k=e^L$.
+
+\pagebreak[3]
+For complex $w$ with $\re w>0$, the discounted Gaussian kernel is
+\[
+ Q_w(x,y)=\frac{1}{\sqrt{4\pi w}}
+ \exp\left(-\frac{(y-x)^2}{4w}+\frac{m(y-x)}{2}-\gamma w\right),
+ \quad \gamma=k+\frac{m^2}{4}=\frac{(1+k)^2}{4},
+\]
+using the principal square root. Write $w=u+iv$ and
+$w_*=(\re(1/w))^{-1}=u+v^2/u$. Taking absolute values gives
+\begin{equation}\label{eq:kernel}
+ |Q_w(x,y)|=\sqrt{\frac{w_*}{|w|}}\,
+          e^{\gamma v^2/u}Q_{w_*}(x,y).
+\end{equation}
+For $w=t(s)$ and $|s|\le5200$ one has $u\ge L/2$,
+$v^2/u\le4(5200)^2$ and
+\[
+ |w_*-L|\le 5200\sqrt{2L}+4(5200)^2<8192\sqrt{2L}.
+\]
+In particular,
+$w_*$ lies in the real time interval of \eqref{eq:premium}.
+The integral of $Q_{t(s)}(x_0,y)$ against $(h(y)-g(y))\dd y/k$
+is holomorphic for $|s|<5200$. Indeed, on compact subsets the modulus
+of the kernel is bounded by a constant times $Q_{t(8192)}(x_0,y)$,
+since the linear term in $y-x_0$ is unchanged and the quadratic
+coefficient is at most $-1/(4t(8192))$. This majorant is integrable
+against the nonnegative excess payoff by \eqref{eq:premium}.
+Since $|w|\le2L$, $\sqrt{w_*/|w|}\le 2$ and $\gamma\le1$, positivity,
+\eqref{eq:premium} and \eqref{eq:kernel} give
+\[
+ |H(t(s),x_0)|\le 4L\exp\big(4(5200)^2\big).
+\]
+We can therefore define the following holomorphic function for $|s|<5200$.
+\[
+ F(s)=\frac{1-e^{-kt(s)}}{k}-H(t(s),x_0)-1-M .
+\]
+
+The complex and real bounds on $F$ are
+\begin{equation}\label{eq:bounds}
+ \sup_{|s|\le5120}|F(s)|\le Le^{2M},\qquad
+ \sup_{s\in[-4096,4096]}|F(s)-\log\Phi(s)|\le L^{-1/8}.
+\end{equation}
+The first follows from $|(1-e^{-kw})/k|\le |w|$ for $\re w\ge0$.
+The second follows from Lemma~\ref{lem:cost} and \eqref{eq:premium}.
+
+\subsection{A zero of the normal distribution function}
+
+Extend $\varphi(z)=e^{-z^2/2}/\sqrt{2\pi}$ and
+$\Phi(z)=1/2+\int_0^z\varphi(w)\dd w$ to entire functions. Exact agreement
+with $\log\Phi$ on the real interval would imply $\Phi F'=\varphi$
+throughout the disk. We use a quantitative version of this observation.
+
+\begin{lemma}\label{lem:zero}
+There exists $\zeta$ with $|\zeta|<100$ such that $\Phi(\zeta)=0$.
+\end{lemma}
+\begin{proof}
+Otherwise $p=\log(2\Phi)$, with $p(0)=0$, would be holomorphic on
+$|z|<100$. Integration on a straight segment gives $\re p\le90^2$
+on $|z|=90$. The nonnegative function $90^2-\re p(90e^{i\theta})$
+has mean $90^2$, so its third Fourier coefficient has modulus at most
+$90^2$. This coefficient equals $-90^3[z^3]p/2$, where $[z^3]p$ is
+the third Taylor coefficient. Hence $|[z^3]p|\le2/90$. But with
+$c=\sqrt{2/\pi}$ we have
+\[
+  2\Phi(z)=1+cz-cz^3/6+O(z^5),\qquad
+  [z^3]p=c^3/3-c/6>0.03>2/90 .
+  \qedhere
+\]
+\end{proof}
+
+\pagebreak[3]
+\begin{proof}[Proof of Proposition~\ref{prop:long}]
+Suppose $F$ satisfies \eqref{eq:bounds}. To use the real error bound
+without differentiating it, define
+\[
+ J(z)=\Phi(z)F(z)-\Phi(0)F(0)-\int_0^z\varphi(w)F(w)\dd w
+                                  -\Phi(z)+\Phi(0).
+\]
+Then $J'=\Phi F'-\varphi$. Replacing $F$ by $\log\Phi$ in this formula
+for $J$ on the real interval gives zero identically. Thus
+\[
+ \max_{[-4096,4096]}|J|\le3L^{-1/8}\le L^{-1/9},\qquad
+ \max_{|z|\le5120}|J|\le L^2.
+\]
+For the second bound, both $|\varphi|$ and $|\Phi|$ are at most $e^M$
+on this disk and $10^5e^{3M}\le L$.
+
+Apply Hadamard's three-circles theorem on $1\le |w|\le2$ to
+$J(2048(w+w^{-1}))$. The inner circle maps to $[-4096,4096]$ and
+the outer circle stays within $|z|\le5120$. On $|w|=e^{1/32}$ the
+interpolated bound is
+\[
+ L^{-(1-\theta)/9+2\theta}\le L^{-2/189},
+ \qquad \theta=\frac{1}{32\log 2}<\frac{1}{21}.
+\]
+The image ellipse has minor semiaxis $4096\sinh(1/32)>128$.
+By the maximum principle the same bound holds throughout $|z|\le128$.
+At the zero from Lemma~\ref{lem:zero} we have $J'(\zeta)=-\varphi(\zeta)$.
+Cauchy's estimate on the unit circle about $\zeta$ now gives
+\[
+ e^{-5001}<|\varphi(\zeta)|=|J'(\zeta)|\le L^{-2/189}<e^{-5001},
+\]
+a contradiction.
+\end{proof}
+
+\section{Extension to arbitrary maturity}\label{sec:extend}
+
+For positive remaining time the stopping set is $x\ge b(t)$ with
+$b(t)>0$. The boundary is continuous at zero and smooth for $t>0$.
+The early exercise premium formula in normalized coordinates is
+\begin{equation}\label{eq:eep}
+ A(t,x)=P(t,x)+k\int_0^t e^{-k(t-s)}
+ \Phi\left(\frac{x-b(s)+m(t-s)}{\sqrt{2(t-s)}}\right)\dd s .
+\end{equation}
+See Peskir \cite[Section 2, (2.7) and (2.18)]{peskir} for the stopping
+set, smooth fit and the premium formula, and Chen, Cheng and Chadam
+\cite[Theorem 1]{ccc} for positive-time smoothness. We use the
+analyticity of $A$ in strict continuation, proved in
+Appendix~\ref{app:analytic}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Suppose a payoff satisfying \eqref{eq:rep} exists on some normalized
+horizon $U>0$. As above, put $h(y)=f(Ke^{-y})/K\ge g(y)$. We will
+extend equality in continuation to every positive remaining time.
+We need no extension of the domination condition.
+
+At $x=0$ the put is always in strict continuation. The European price
+of $h$ there is
+\[
+ \frac{e^{-\gamma t}}{\sqrt{4\pi t}} I(1/(4t)),\qquad
+ I(p)=\int_{\R}e^{-py^2}h(y)e^{my/2}\dd y .
+\]
+For all sufficiently large positive $p$, $I(p)$ equals
+\[
+ R(p)=\sqrt{4\pi t}\,e^{\gamma t} A(t,0),\qquad t=1/(4p).
+\]
+
+\pagebreak[3]
+By Lemma~\ref{lem:analytic}, $R$ is real analytic for $p>0$.
+If $I$ had positive abscissa of convergence $p_0$, it would be analytic
+and equal to $R$ on $(p_0,\infty)$. Choose a disk about $p_0$ of radius
+$\rho<p_0$ to which $R$ extends holomorphically. For
+$p_1=p_0+\rho/4$ the Taylor disk at $p_1$ then contains $p_2=p_0-\rho/4$.
+Gaussian damping at $(p_0+p_1)/2$ justifies differentiation at $p_1$, giving
+\[
+ R(p_2)=\sum_{n\ge0}\frac{(p_1-p_2)^n}{n!}
+     \int_{\R} y^{2n}e^{-p_1 y^2}h(y)e^{my/2}\dd y=I(p_2),
+\]
+where the last equality follows from monotone convergence since
+$h\ge0$. This contradicts the definition of $p_0$.
+
+Thus $I(p)<\infty$ for every $p>0$. On compact sets of complex $x$
+and $\re t>0$ the modulus of $Q_t(x,y)$ is bounded by
+$C e^{-cy^2+my/2}$ for some $C,c>0$, by absorbing the term linear in
+$y$ into part of the Gaussian. Hence the European price is real
+analytic in $t>0$ and entire in $x$ for each such $t$.
+For every fixed $x<0$ it agrees with $A(t,x)$ on $(0,U)$, hence
+for all $t>0$ by time analyticity. At each fixed $t$, spatial analyticity
+of $A$ on $x<b(t)$ extends equality to that interval. In particular
+\eqref{eq:single} holds, contradicting Proposition~\ref{prop:long}.
+\end{proof}
+
+\appendix
+\section{Analyticity in the continuation region}\label{app:analytic}
+
+\begin{lemma}\label{lem:analytic}
+The map $t\mapsto b(t)$ is real analytic for $t>0$, and $A$ is real
+analytic where $t>0$ and $x<b(t)$.
+\end{lemma}
+
+\begin{proof}
+Fix $0<\alpha<t_0<\beta$. Write
+\[
+ \mathcal{K}(v,z)=\frac{e^{-kv}}{\sqrt{4\pi v}}
+                 \exp\left(-\frac{(z+mv)^2}{4v}\right).
+\]
+By smooth fit, differentiation of \eqref{eq:eep} in $x$ gives
+\begin{equation}\label{eq:fit}
+ 0=P_x(t,b(t))-g'(b(t))
+      +k\int_0^t\mathcal{K}(t-s,b(t)-b(s))\dd s .
+\end{equation}
+
+\emph{A change of time.}
+Let $\mathcal X$ be the Banach space of complex $C^1[0,\beta]$
+functions vanishing on $[0,\alpha]$. Choose a smooth real function
+$\chi$ supported in $(\alpha,\beta)$ with $\chi(t_0)=1$.
+For $\lambda\in\mathbb C$ and $u\in\mathcal X$ put
+$\theta(t)=t+\lambda\chi(t)$ and $B_u=b+u$.
+For $t\ge\alpha$ define
+\begin{align*}
+ \mathcal F(\lambda,u)(t)
+  ={}&P_x(\theta(t),B_u(t))-e^{-B_u(t)}\\
+    &+k\int_0^t\mathcal K\big(\theta(t)-\theta(s),B_u(t)-B_u(s)\big)
+      \theta'(s)\dd s .
+\end{align*}
+Set $\mathcal F(\lambda,u)=0$ on $[0,\alpha]$. Equation~\eqref{eq:fit}
+gives $\mathcal F(0,0)=0$.
+
+\emph{Holomorphic dependence.}
+Near $(0,0)$ the map $\mathcal F$ takes values in $\mathcal X$ and
+is holomorphic. For $s\le\alpha/2$ the times stay separated, so
+differentiating in $t$ requires no derivative of $b$ near zero.
+For $s\ge\alpha/2$ put $v=t-s$ and write
+$\Delta f=f(t)-f(t-v)$. With $a=\Delta\theta/v$ and
+$q=\Delta B_u/v+ma$ the kernel becomes
+\[
+ \mathcal K(\Delta\theta,\Delta B_u)
+   =v^{-1/2}(4\pi a)^{-1/2}\exp[-kva-vq^2/(4a)].
+\]
+At fixed $v$, $a$ stays close to one, $a_t=O(1)$, $q=O(1)$ and
+$q_t=O(v^{-1})$, since $B_u$ is only required to be $C^1$ here.
+The factor $v$ in the exponent absorbs this last bound.
+Thus the integrand, including $\theta'(t-v)$, and its $t$-derivative
+are bounded by $Cv^{-1/2}$
+locally uniformly, and the moving upper endpoint is regular. These
+estimates justify differentiation and give local boundedness in $C^1$.
+Cauchy's formula on complex parameter lines then gives holomorphy in
+the $C^1$ norm. The value and derivative match the zero extension at
+$\alpha$ since both perturbations and their first derivatives vanish
+there.
+
+\emph{Invertibility.}
+For $t\ge\alpha$ the derivative in the second variable at the origin is
+\begin{equation}\label{eq:lin}
+ D_u\mathcal F(0,0)[u](t)
+ =\frac{k}{2}u(t)
+   -k\int_\alpha^t\mathcal K_z(t-s,b(t)-b(s))u(s)\dd s .
+\end{equation}
+To check the diagonal coefficient, differentiate $A_x-g'=0$ in
+the stopping region at $x=b(t)+h$ for $h>0$ and let $h\downarrow0$.
+Write $v=t-s$ and $z=b(t)-b(s)$. In
+\[
+ \mathcal K_z(v,z+h)
+ =-\frac{z+mv}{2v}\mathcal K(v,z+h)
+  -\frac{h}{2v}\mathcal K(v,z+h)
+\]
+the first term converges under the integral by domination.
+For the second, put $q_0=m+z/v$ and substitute $w=h/(2\sqrt v)$.
+Its integral over $0<v<t$ becomes
+\[
+ -\frac1{\sqrt\pi}\int_{h/(2\sqrt t)}^\infty e^{-w^2}
+     e^{-kv-hq_0/2-vq_0^2/4}\dd w,\qquad v=\frac{h^2}{4w^2}.
+\]
+For each fixed $t>0$, $q_0$ is bounded since $z=O(v)$ as $v\to0$.
+Dominated convergence therefore gives the limit $-1/2$.
+Hence $P_{xx}(t,b(t))-g''(b(t))$ plus the integral of
+$k\mathcal K_z(v,z)$ over $0<v<t$ equals $k/2$, as claimed.
+
+At fixed $v=t-s$ and $s\ge\alpha$ we have
+$\partial_t q_0=(b'(t)-b'(t-v))/v=O(1)$ by boundedness of $b''$
+on $[\alpha,\beta]$. Thus $\mathcal K_z(v,z)=-q_0\mathcal K(v,z)/2$
+and its $t$-derivative are $O(v^{-1/2})$.
+Let $\mathcal V$ denote the integral operator in \eqref{eq:lin} without
+its factor $-k$. In the variable $v$, differentiating its upper limit
+$t-\alpha$ produces no term because $u(\alpha)=0$. In the equivalent
+norm $\|u\|_N=\sup_t e^{-Nt}(|u(t)|+|u'(t)|)$, the product rule thus gives
+\[
+ \|\mathcal Vu\|_N\le C\|u\|_N
+       \int_0^\infty e^{-Nv}v^{-1/2}\dd v
+      =C\sqrt{\pi/N}\,\|u\|_N .
+\]
+Taking $N$ large makes $2\mathcal V$ a contraction. A Neumann
+series inverts $(k/2)(I-2\mathcal V)$ because $k>0$.
+
+\emph{Conclusion.}
+The analytic implicit function theorem gives a unique small solution
+$u(\lambda)$ to $\mathcal F(\lambda,u)=0$. For small real $\lambda$
+a change of variables in \eqref{eq:fit} shows that the solution is
+$b\circ\theta-b$, which tends to zero in $\mathcal X$ as $\lambda\to0$.
+Evaluation at $t_0$ proves analyticity of $b(t_0+\lambda)$.
+Make the same real change of variables in \eqref{eq:eep} at $t_0$
+for fixed $x<b(t_0)$. For complex $\lambda$ use the implicit solution
+$B_{u(\lambda)}(s)$ in place of $b(\theta(s))$. This defines the
+extension without assuming a complex continuation of the boundary.
+Near $s=t_0$ the argument of $\Phi$ stays in a narrow sector around
+the negative real axis on which $\Phi$ is bounded. This follows by
+integrating its density on rays within a fixed angle less than $\pi/4$
+of that axis. The integral is therefore holomorphic for small complex
+$\lambda$ and small complex perturbations of $x$.
+\end{proof}
+
+\paragraph{Use of generative AI.}
+The reported model, GPT-6.3 Astra (OpenAI), developed the proposed
+argument and drafted the manuscript. It also assisted with the review
+and the accompanying Python checks of selected estimates and examples.
+Independent human verification of the argument is still needed.
+
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{9}
+\bibitem{ccc}
+X.~Chen, H.~Cheng and J.~Chadam (2013).
+\art{10.1111/j.1467-9965.2011.00500.x}{Nonconvexity of the optimal
+exercise boundary for an American put option on a dividend-paying asset}.
+\emph{Mathematical Finance} \textbf{23}, 169--185.
+\href{https://sites.pitt.edu/~chadam/papers/LargeDNonConvex.pdf}{Author manuscript}.
+
+\bibitem{ckl}
+S.~Christensen, J.~Kallsen and M.~Lenga (2022).
+\art{10.1214/21-AAP1698}{Are American options European after all?}
+\emph{Annals of Applied Probability} \textbf{32}, 853--892.
+\href{https://arxiv.org/abs/2002.05571}{arXiv:2002.05571}.
+
+\bibitem{hallmann}
+O.~F. Hallmann (2023).
+\href{https://macau.uni-kiel.de/receive/macau_mods_00003885}{\emph{Contributions
+to First Passage Time Problems of Brownian Motion}}.
+Doctoral dissertation, Christian-Albrechts-Universit\"at zu Kiel.
+
+\bibitem{jm01}
+B.~Jourdain and C.~Martini (2001).
+\art{10.1016/S0294-1449(00)00120-7}{American prices embedded in European prices}.
+\emph{Annales de l'Institut Henri Poincar\'e C, Analyse non lin\'eaire}
+\textbf{18}, 1--17.
+
+\bibitem{jm02}
+B.~Jourdain and C.~Martini (2002).
+\art{10.1214/aoap/1015961161}{Approximation of American put prices by
+European prices via an embedding method}.
+\emph{Annals of Applied Probability} \textbf{12}, 196--223.
+
+\bibitem{peskir}
+G.~Peskir (2005).
+\art{10.1111/j.0960-1627.2005.00214.x}{On the American option problem}.
+\emph{Mathematical Finance} \textbf{15}, 169--181.
+\href{https://personalpages.manchester.ac.uk/staff/goran.peskir/american.pdf}{Author manuscript}.
+
+\bibitem{rss}
+A.~Reddel, A.~Sukkar and Z.~Shublaq.
+\href{https://github.com/alexreddel/american-put-transcendence}{American
+put transcendence}. Lean formalization and accompanying manuscript.
+Accessed 16 December 2026.
+
+\bibitem{yan}
+C.~Yan (2026).
+\href{https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7435319}{The
+American put boundary as a fixed point of inverse first passage:
+Exact laws, coefficient arithmetic, and the case against a closed form}.
+Working paper, SSRN 7435319.
+\end{thebibliography}
+\end{document}
