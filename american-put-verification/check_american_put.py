@@ -1,4 +1,4 @@
-"""Checks for the proposed American put counterexample, 17 December 2026.
+"""Checks for the proposed American put counterexample, 20 December 2026.
 
 Run with Python 3.9+ and the standard library. Constants are transcribed.
 These tests do not parse LaTeX or verify the continuous proof.
@@ -63,17 +63,17 @@ def constants():
         check(c > 0 and power > 0 and c.bit_length() + exponent < ell * power, label)
 
     below(24, 1, "L > 24")  # hence exp(L) >= L^4/24 >= L^3, so k <= L^-3
-    below(M, Q(1, 3), "h > M")
+    below(M, Q(1, 3), "H_0 > M")
     below(4, Q(1, 7), "delta < 1/4")
     below(2, 2-Q(1, 7), "kt and ku below delta")
     check(2*Q(22, 7) < Q(8, 3)**2, "sqrt(2 pi) < e")
     check((S+1)**2 + 2 < M, "unit interval lower bound for Phi(-8192)")
-    C = 2*S + 1  # |v-L| <= C sqrt(L) for the call estimate
-    below(2*C, Q(1, 2), "L/2 < v,t < 3L/2")
-    # |sqrt(L/v)-1| <= 2C/sqrt(L), kv <= 1, u+|y| <= 2h.
+    C = 2*S + 1  # |ell-L| <= C sqrt(L) for the call estimate
+    below(2*C, Q(1, 2), "L/2 < ell,t < 3L/2")
+    # |sqrt(L/ell)-1| <= 2C/sqrt(L), k ell <= 1, u+|y| <= 2 H_0.
     below(2*C*S, Q(1, 3), "time rescaling error below L^(-1/6)")
-    check(1 + 3 <= 10, "bound for |p-s| in units of L^(-1/6)")
-    below(2*(S+10), Q(1, 2), "q < -sqrt(L)/2")
+    check(1 + 3 <= 10, "bound for |d_1-s| in units of L^(-1/6)")
+    below(2*(S+10), Q(1, 2), "d_2 < -sqrt(L)/2")
     below(2, 2-Q(1, 6), "discount error below L^(-1/6)")
     check(10 + 2 + 1 <= 20, "call error including tail and discount")
     below(20, Q(1, 6)-Q(1, 7), "relative call error", M//2)
@@ -148,6 +148,49 @@ def kernel_samples():
     print(f"PASS  (10) at {len(errors)} sample points, max relative error {max(errors):.2g}")
 
 
+def atomic_samples():
+    """Section 3.1, a reference-density conversion and an adjoint test.
+
+    Strike K=2, volatility sqrt(2), rate k and unit reference horizon.
+    Use two atoms, so a density-only implementation would miss both.
+    """
+    k, strike, start = 0.75, 2., math.log(3.)
+    atoms = [(math.log(1.2), 0.4), (math.log(3.5), 0.6)]
+
+    def density(t, center, z):
+        return math.exp(-(z-center)**2 / (4*t)) / math.sqrt(4*math.pi*t)
+
+    def reference(z):
+        return density(1, start+k-1, z)
+
+    normalized = [(math.log(strike)-z, mass/(strike*reference(z))) for z, mass in atoms]
+    for t, spot in product((0.025, 0.25, 1.), (1., 2., 3.)):
+        center = math.log(spot)+(k-1)*t
+        original = sum(mass*density(t, center, z)/reference(z) for z, mass in atoms)
+        x = math.log(strike/spot)
+        reflected = sum(mass*density(t, x+(1-k)*t, y) for y, mass in normalized)
+        # Common discount cancels.
+        check(math.isclose(original/strike, reflected, rel_tol=1e-12), "atom normalization")
+
+    # Integrate psi(x)=max(1-|x|,0) against the adjoint kernel in
+    # standard-normal coordinates. Its Lipschitz constant is one.
+    psi = lambda x: max(1-abs(x), 0.)
+    mass = sum(a for y, a in normalized)
+    limit = sum(a*psi(y) for y, a in normalized)
+    n = 4096
+    step = 18/n
+    grid = [-9+(i+0.5)*step for i in range(n)]
+    weights = [step*math.exp(-z*z/2)/math.sqrt(2*math.pi) for z in grid]
+    for t in (1e-2, 1e-4, 1e-6):
+        value = math.exp(-k*t)*math.fsum(
+            a*w*psi(y-(1-k)*t+math.sqrt(2*t)*z)
+            for y, a in normalized for z, w in zip(grid, weights)
+        )
+        bound = mass*((k+abs(1-k))*t+math.sqrt(2*t))
+        check(abs(value-limit) <= bound+1e-10, "atomic test function")
+    print("PASS  Section 3.1, two atoms, 9 price comparisons and 3 expiry samples")
+
+
 def jump_samples():
     """Check the sign in (14) with the full K_z on a nonlinear test curve.
 
@@ -178,4 +221,5 @@ if __name__ == "__main__":
     constants()
     zero_certificate()
     kernel_samples()
+    atomic_samples()
     jump_samples()

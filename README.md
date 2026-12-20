@@ -1,12 +1,16 @@
 # Can a single European payoff represent an American put?
 
-**Draft for mathematical review · 17 December 2026**
+**Draft for mathematical review · v0.2.0 · 20 December 2026**
 
 [Read the paper (PDF)](american-put-verification/american-put.pdf) · [Review notes](american-put-verification/REVIEW.md) · [LaTeX source](american-put-verification/american-put.tex) · [Reproduce the checks](american-put-verification/README.md#reproduce-the-checks)
 
 An American put lets its holder sell a stock at a fixed price before or at expiry. Could a single payment based only on the final stock price cover immediate exercise at every date and stock price, while matching the American put’s value exactly wherever waiting is better?
 
 The [manuscript](american-put-verification/american-put.pdf) proposes a counterexample in the Black–Scholes model without dividends. It uses an extremely small positive interest rate relative to variance. The question remains open for ordinary market parameters. The argument concerns exact representation and does not rule out close approximations or dynamic hedging.
+
+## Changes since [v0.1.0](https://github.com/k-farrell/research/releases/tag/v0.1.0)
+
+The draft now treats positive payoff measures, including atoms. Figure 1 explains the stopping estimate. Section 4 separates a general result about equality across maturities from the extreme-rate example. A new [numerical experiment](american-put-verification/REVIEW.md#the-strike-test) found no sign violation at $k=0.75$ on its finite grid. That case remains open.
 
 ## Where to start
 

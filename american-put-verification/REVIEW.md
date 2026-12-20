@@ -1,6 +1,6 @@
 # Mathematical review notes
 
-**17 December 2026** · [Manuscript](american-put.pdf) · [Source](american-put.tex) · [Checks](check_american_put.py)
+**v0.2.0 · 20 December 2026** · [Manuscript](american-put.pdf) · [Source](american-put.tex) · [Checks](check_american_put.py)
 
 These AI-assisted notes record the calculations behind the revised draft and identify assumptions worth challenging. Independent human review is still needed. Equation and proposition numbers refer to the accompanying PDF.
 
@@ -8,11 +8,13 @@ These AI-assisted notes record the calculations behind the revised draft and ide
 
 | Claim | Required arguments | Most useful challenge |
 | --- | --- | --- |
-| One finite example | Lemma 2, Proposition 3 and Lemma 4, pp. 2–6 | Find a stopping rule missed by the uniform estimate or a gap in the complex bound for a rough payoff. |
-| Every positive maturity at the same extremely small ratio | The finite result plus Section 4 and Appendix A, pp. 6–8 | Check the analytic extension, especially the jump and inversion in (14). |
+| One finite example | Lemma 2, Proposition 3 and Lemma 4, pp. 3–8 | Find a stopping rule missed by the uniform estimate or a gap in the complex bound for a rough payoff. |
+| Every positive maturity at the same extremely small ratio | The finite result plus Section 4 and Appendix A, pp. 8–12 | Check the analytic extension, especially the jump and inversion in (14). |
 | Further implications below | Separate arguments using the indicated results | Check the additional steps independently. They play no role in the proof of either claim. |
 
-The revision makes the finite example explicit on p. 1 and explains why the put's continuation region is connected on p. 2. This matches the connected-component formulation in [Christensen, Kallsen and Lenga, Definitions 2.1 and 2.3](https://arxiv.org/pdf/2002.05571#page=7). It expands the tails in Lemma 2, the domination in (11) and the regularity argument in Appendix A. Reference [5] now links to the [Jourdain–Martini paper](https://doi.org/10.1214/aoap/1015961161).
+### Changes since [v0.1.0](https://github.com/k-farrell/research/tree/v0.1.0/american-put-verification)
+
+The finite example now follows Proposition 3 on page 8. The new figure plots the explicit cost proxy, and the table on page 7 maps the domains of the complex argument. Section 3.1 treats the generalized payoffs of [Christensen, Kallsen and Lenga, (3.5)–(3.8)](https://arxiv.org/pdf/2002.05571#page=19). Section 4 states the propagation result separately, and Appendix A expands the estimates at the moving endpoint and in the function space. The economic upper bound now appears on page 3.
 
 ## 1. Stopping cost and strict continuation
 
@@ -33,17 +35,19 @@ The term $\log\Phi(s)$ comes from minimizing the approximate cost $M+y+\Phi(s)e^
 
 ## 2. Why the complex bound matters
 
-The expiry condition implies $h-g\ge0$. Dividing the price of this excess by $k$ gives a nonnegative function $H$ bounded by $2L$ on the real test interval. Dividing the entire payoff price by $k$ would give a bound of order $e^L$, too large for the argument.
+For functions the expiry condition gives pointwise domination. For a measure, first divide the measure in (3.6) of Christensen, Kallsen and Lenga by its Gaussian reference density and by the strike, then reflect and shift log spot. This conversion preserves atoms. At the strike, equality guarantees one finite Gaussian integral. Test positive-time coverage against a nonnegative continuous function of compact support. For small times the adjoint Gaussian convolution converges to the test function, with its tails dominated by that finite kernel up to a constant. This yields $\mu\ge g(y)\,dy$ as measures.
+
+Dividing the price of this excess by $k$ gives a nonnegative function $H$ bounded by $2L$ on the real test interval. Dividing the entire payoff price by $k$ would give a bound of order $e^L$, too large for the argument.
 
 For complex $w$ the quadratic coefficient of the log modulus of the Gaussian kernel is $-\operatorname{Re}(1/w)/4$. In (10) the linear term is unchanged. The ratio to the real kernel at $w_\ast=(\operatorname{Re}(1/w))^{-1}$ is independent of terminal spot. On the chosen disk $w_\ast$ stays in the real test interval. For holomorphy, the single kernel at the largest real test time supplies an integrable majorant up to a constant. For the sharper magnitude estimate, use the kernel at $w_\ast$ itself.
 
-Real approximation alone gives no bound on the derivative of the error. The primitive $J$ on p. 6 instead has the exact derivative $J'=\Phi F'-\varphi$. The ellipse has minor semiaxis greater than 128. The three-circles weight is about 0.04508422 and the resulting exponent is about −0.01593331, below $-2/189$. Cauchy's estimate on the unit circle around a zero of $\Phi$ inside radius 100 would give $|J'(\zeta)|<e^{-5001}$, whereas the exact identity gives $|J'(\zeta)|=|\varphi(\zeta)|>e^{-5001}$.
+Real approximation alone gives no bound on the derivative of the error. The primitive $J$ on p. 7 instead has the exact derivative $J'=\Phi F'-\varphi$. The ellipse has minor semiaxis greater than 128. The three-circles weight is about 0.04508422 and the resulting exponent is about −0.01593331, below $-2/189$. Cauchy's estimate on the unit circle around a zero of $\Phi$ inside radius 100 would give $|J'(\zeta)|<e^{-5001}$, whereas the exact identity gives $|J'(\zeta)|=|\varphi(\zeta)|>e^{-5001}$.
 
 ## 3. Extending the result beyond the original horizon
 
 A candidate payoff could initially be integrable only for short horizons. At $x=0$ its Gaussian integral is a Laplace transform of a positive measure in $y^2$. At a putative positive abscissa of convergence, the Taylor expansion of the analytic continuation toward smaller real arguments has nonnegative integrated terms. Monotone convergence would extend finiteness past the abscissa. Only after this step does the draft propagate equality in time and space. It does not extend the coverage assumption to longer horizons.
 
-[Peskir, §2, (2.7) and (2.18)](https://personalpages.manchester.ac.uk/staff/goran.peskir/american.pdf#page=3) gives smooth fit and the early exercise premium formula. [Chen, Cheng and Chadam, Proposition 1 and Theorem 1](https://sites.pitt.edu/~chadam/papers/LargeDNonConvex.pdf#page=3) supply positive-time boundary smoothness. Smoothness alone does not give the analyticity needed here.
+[Peskir, §2, (2.7) and (2.18)](https://personalpages.manchester.ac.uk/staff/goran.peskir/american.pdf#page=3) gives smooth fit and the early exercise premium formula. [Chen and Chadam, Remark 2.2 and the following paragraph](https://sites.pitt.edu/~chadam/papers/2CC9-30-05.pdf#page=7) treat positive-time smoothness at zero dividends. The [Reddel, Sukkar and Shublaq manuscript](https://github.com/alexreddel/american-put-transcendence/blob/3fe4ef4f0ac3061a2a77cc2017bfff03df907c5a/paper/american-put-transcendence.tex) describes another route to analyticity under “Inputs from the formalisation”. We did not compile that project. Smoothness alone does not give the analyticity needed here.
 
 **Lemma 5 is the main request for specialist review.** Please check each of the following.
 
@@ -52,13 +56,21 @@ A candidate payoff could initially be integrable only for short horizons. At $x=
 3. Does $u(\alpha)=0$ eliminate the endpoint contribution when differentiating the linear integral operator? The draft uses bounded $b''$ away from zero to obtain a weighted operator norm $O(N^{-1/2})$.
 4. The implicit solution agrees with the real time change for small real parameters. For complex parameters the final premium integral uses that implicit solution directly. Is the sector bound for the normal distribution function uniform near the endpoint?
 
+### The strike test
+
+[The experiment](explore_monotonicity.py) uses normalized spot and strike 1, volatility $\sqrt{2}$ and rate $k=0.75$. On each lattice it subtracts the European put computed by backward induction from the American put computed on the very same nodes. It then applies the Section 4 transform at $p=i/8$ for $i=1,\ldots,8$. For each order $j$ the table shows the minimum of the $8-j$ available values of $(-1)^j\Delta_{1/8}^j\mathcal L$ without division by powers of the step.
+
+| Steps | Order 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 512 | .054825 | .015679 | .008375 | .007478 | .010925 | .027360 | .134121 | 2.196543 |
+| 1024 | .054752 | .015669 | .008371 | .007481 | .010926 | .027324 | .134499 | 2.199199 |
+| 2048 | .054714 | .015663 | .008371 | .007479 | .010934 | .027291 | .134543 | 2.201086 |
+
+A rigorous negative difference for the continuous model would contradict the positive-measure formula. These approximations have no error enclosures. All the sampled signs agree with the necessary condition. This leaves complete monotonicity, and representation itself, undecided.
+
 ## 4. Further deductions outside the manuscript
 
-These are proposed consequences, offered separately for review.
-
-### A covering payoff can get very close
-
-The nonnegative cost in (4) gives $0\le V(v,S)-E_G(v,S)\le K(1-e^{-rv})$. Add $K(e^{rT}-1)$ in cash at expiry to the ordinary put. For $v\le T$ the extra discounted cash covers the full upper bound, so the resulting price dominates $V$ and overpays by at most $K(e^{rT}-1)$. Along the long-horizon family $rT=2Le^{-L}\to0$. Exact non-representation would be compatible with extremely accurate approximation.
+These proposed consequences concern ordinary payoff functions. Each needs separate review.
 
 ### An error bound on the long window
 
@@ -80,12 +92,10 @@ For $0<t<t_0$ both prices are real analytic in continuation by Lemma 5 and Gauss
 
 ## 5. What the code adds
 
-The [six checks](check_american_put.py) run without constructing the extremely large $L$ or the extremely small $r$. In particular, the script tests sufficient inequalities in $\log L$ with rational arithmetic. A separate Rouché calculation uses 40 terms plus a geometric tail. On a circle of radius 0.01 centered at $1.916+2.816i$, the linear term of $2\Phi$ exceeds 0.0319 in magnitude and the constant plus the Taylor remainder is bounded by 0.0154. This gives an alternative route to the zero used in Lemma 4.
+The [seven checks](check_american_put.py) run without constructing the extremely large $L$ or the extremely small $r$. In particular, the script tests sufficient inequalities in $\log L$ with rational arithmetic. A separate Rouché calculation uses 40 terms plus a geometric tail. On a circle of radius 0.01 centered at $1.916+2.816i$, the linear term of $2\Phi$ exceeds 0.0319 in magnitude and the constant plus the Taylor remainder is bounded by 0.0154. This gives an alternative route to the zero used in Lemma 4.
 
-The finite tree tests a discrete identity. The two floating-point groups test a kernel formula and the jump on a synthetic smooth curve. They do not simulate the proposed counterexample or validate the free-boundary argument. See the [reproduction instructions](README.md#reproduce-the-checks) for commands and limitations.
+The finite tree tests a discrete identity. The three floating-point groups test a kernel formula, an atomic measure example and the jump on a synthetic smooth curve. They do not simulate the proposed counterexample or validate the free-boundary argument. See the [reproduction instructions](README.md#reproduce-the-checks) for commands and limitations.
 
 ### Results for this revision
 
-All six groups passed from a clean copy under Python 3.9.6, 3.12.16 and 3.15.3, both normally and with `-O`. The largest sampled kernel error was about $3.1\times10^{-15}$ relative. The right and left jump estimates at offset $10^{-8}$ were $-0.499999989$ and $+0.500000000$.
-
-As a sensitivity check, six temporary changes each caused the corresponding group to fail under `-O`. They reversed the call term in the discrete cost, reduced the lower bound on $\log L$, shrank the outer disk, moved the proposed zero, changed the kernel comparison time and reversed the expected right jump. The distributed files contain the original tests. A clean Tectonic 0.17.0 build reproduced the nine-page PDF byte for byte. The checksum test rejected a one-byte change to each of the three tracked files.
+All seven groups passed normally and with Python optimization enabled. The largest sampled kernel error was about $3.1\times10^{-15}$ relative. The right and left jump estimates at offset $10^{-8}$ were $-0.499999989$ and $+0.500000000$. A separate Tectonic 0.17.0 build reproduced the 12-page PDF byte for byte. The manifest covers the LaTeX, PDF and both Python files.
