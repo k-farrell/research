@@ -8,7 +8,11 @@ An American put lets you sell a stock at a fixed strike before or at expiry. Sup
 
 The draft proposes a negative answer to the **universal** question in the Black–Scholes model without dividends. It covers measurable terminal payoffs with finite prices and positive measures in log-price coordinates, including singular measures. The direct example uses a positive interest rate extraordinarily close to zero and an extraordinarily long but finite horizon. It holds the stock price fixed and varies the time left to expiry.
 
-The reported model, GPT-6.3 Astra (OpenAI), developed the proposed argument, drafted the manuscript and assisted with the checks and review. **Independent human verification is still needed.** The checks cover selected calculations. They do not establish the theorem.
+The reported model, GPT-6.3 Astra (OpenAI), developed the proposed argument, drafted the manuscript and assisted with the checks and review. **Independent human verification is still needed.** The Python checks cover selected calculations. They do not establish the theorem.
+
+## Lean proof
+
+The [Lean project](lean/README.md) proves the finite counterexample and [Theorem 1](lean/PutVerification/Stock.lean) for functions and positive measures. It works from the Brownian optimal stopping value. Its proof of the stopping estimate uses the early exercise premium formula, and its proof of time analyticity uses the formal results of Reddel, Sukkar and Shublaq. The [proof guide](lean/README.md#how-the-proof-relates-to-the-manuscript) explains the differences from this draft. Independent review of the definitions and the paper’s own derivations is welcome.
 
 ## Two claims to review
 

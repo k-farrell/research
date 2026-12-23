@@ -1,0 +1,19 @@
+name = "put-verification"
+version = "0.1.0"
+defaultTargets = ["PutVerification"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "PutVerification"
+
+[[require]]
+name = "american-put-no-closed-form"
+git = "https://github.com/alexreddel/american-put-transcendence.git"
+rev = "3fe4ef4f0ac3061a2a77cc2017bfff03df907c5a"

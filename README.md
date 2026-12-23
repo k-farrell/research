@@ -8,6 +8,10 @@ An American put lets its holder sell a stock at a fixed price before or at expir
 
 The [manuscript](american-put-verification/american-put.pdf) proposes a counterexample in the Black–Scholes model without dividends. It uses an extremely small positive interest rate relative to variance. The question remains open for ordinary market parameters. The argument concerns exact representation and does not rule out close approximations or dynamic hedging.
 
+[**Lean proof of Theorem 1**](american-put-verification/lean/README.md) · [Formal statement](american-put-verification/lean/PutVerification/Stock.lean) · [Verification script](american-put-verification/lean/verify.sh)
+
+The Lean proof covers the explicit finite counterexample and the extension to all positive maturities under the stated rate condition. It uses alternative arguments for several steps, including the analyticity needed for Section 4. The separate derivation in Appendix A remains open for review.
+
 ## Changes since [v0.1.0](https://github.com/k-farrell/research/releases/tag/v0.1.0)
 
 The draft now treats positive payoff measures, including atoms. Figure 1 explains the stopping estimate. Section 4 separates a general result about equality across maturities from the extreme-rate example. A new [numerical experiment](american-put-verification/REVIEW.md#the-strike-test) found no sign violation at $k=0.75$ on its finite grid. That case remains open.
