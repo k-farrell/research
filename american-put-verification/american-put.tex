@@ -5,7 +5,7 @@
 \usepackage{tikz,booktabs}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{
-  pdftitle={A proposed counterexample to European representation of the American put},
+  pdftitle={A Counterexample to European Representation of the American Put},
   pdfsubject={Optimal stopping in the Black--Scholes model},
   pdfkeywords={American put, European representation, optimal stopping, Black--Scholes},
   bookmarksnumbered=true
@@ -31,26 +31,27 @@
 
 \begin{document}
 \begin{center}
-  {\LARGE\bfseries A proposed counterexample to European\\[3pt]
-  representation of the American put\par}
-  \vspace{1.0em}
-  {\normalsize Mathematical review draft \quad v0.2.0 \quad 20 December 2026\par}
+  {\LARGE\bfseries A Counterexample to European\\[3pt]
+  Representation of the American Put\par}
+  \vspace{1em}
+  {\normalsize Mathematical review draft \quad v0.3.0 \quad 31 December 2026\par}
   \smallskip
-  {\small AI-assisted research \enspace$\cdot$\enspace Independent human verification pending\par}
+  {\small Theorem 1 verified in Lean 4 \enspace$\cdot$\enspace Independent human review pending\par}
 \end{center}
 
 \begin{abstract}
 Can one European claim cover immediate exercise of an American put
-at every date and price, and match the American price wherever
-waiting is strictly better? We propose a negative
-answer in the dividend-free Black--Scholes model when
-$\log(\sigma^2/(2r))\ge\exp(10^{12})$. The argument includes positive
-payoff measures. At one stock price, optimal stopping produces a
-term $\log\Phi$ in rescaled time, where $\Phi$ is the normal distribution
-function. Positivity forces complex bounds incompatible with a zero
-of $\Phi$. This yields a finite example. A separate argument propagates
-equality in continuation from one horizon to all horizons, giving the
-same obstruction at every positive maturity. Ordinary rates remain open.
+at every date and stock price and match the American value wherever
+waiting is strictly better? We prove that in the dividend-free
+Black--Scholes model no such claim exists for any positive strike and
+maturity when $\log(\sigma^2/(2r))\ge\exp(10^{12})$. The result includes
+positive payoff measures. At a fixed stock price the stopping cost
+contains a term $\log\Phi$ in rescaled time, where $\Phi$ is the standard
+normal distribution function. Positivity of the excess payoff forces
+complex bounds incompatible with a zero of $\Phi$. This gives an explicit
+finite counterexample. Analytic continuation then extends the obstruction
+to every positive maturity. Lean~4 verifies both results. The case of
+ordinary rate ratios remains open.
 \end{abstract}
 
 \noindent\textit{Keywords.} American put, optimal stopping, European representation,
@@ -68,14 +69,14 @@ achieve both requirements across dates and stock prices?
 
 Consider a stock with risk-neutral dynamics
 $\mathrm{d}S_u=rS_u\dd u+\sigma S_u\dd W_u$ and no dividends, where
-$r,\sigma>0$ and $W$ is a standard Brownian motion. For strike $K>0$
+$r,\sigma>0$ and $W$ is a jointly measurable standard Brownian motion. For strike $K>0$
 and time to maturity $v\in[0,T]$, write $G(S)=(K-S)^+$ and
 \[
  V(v,S)=\sup_{\tau\le v}\E_S[e^{-r\tau}G(S_\tau)],
  \qquad E_f(v,S)=e^{-rv}\E_S[f(S_v)].
 \]
-The supremum is over stopping times in the Brownian filtration.
-The subscript $S$ denotes the starting price. A measurable payoff $f$
+The supremum is over stopping times in the natural filtration of $W$.
+The subscript $S$ denotes the starting price. A Borel measurable payoff $f$
 with finite prices throughout this domain
 \emph{represents} the put if, for every $S>0$ and $0\le v\le T$,
 \begin{equation}\label{eq:rep}
@@ -102,6 +103,13 @@ positive payoff measure for any $K,T>0$.
 
 The threshold is sufficient. We make no claim of sharpness. At $r=0$,
 $f=G$ works by convexity and optional sampling of the stock martingale.
+
+\paragraph{Formal verification.}
+The accompanying \href{https://github.com/k-farrell/research/tree/7f2b71e6411ae2234c2af0a18ff7e742f9faf815/american-put-verification/lean}{Lean project}~\cite{proof} proves Theorem~\ref{thm:main} starting from the Brownian stopping
+supremum. It covers both payoff functions and positive measures.
+The finite example also has a separate proof that does not use the
+extension to all maturities. Appendices~\ref{app:analytic} and~\ref{app:lean} identify the
+analytic inputs and the precise scope of the formal verification.
 
 \paragraph{Related work.}
 Christensen, Kallsen and Lenga \cite[Definitions 2.1 and 2.3]{ckl}
@@ -137,10 +145,9 @@ $\log\Phi$, where $\Phi$ is the standard normal distribution function.
 Section~\ref{sec:complex} shows that a representing payoff would yield a
 holomorphic approximation to $\log\Phi$ with simultaneous bounds on a
 real interval and a complex disk. A zero of $\Phi$ contradicts these
-bounds. This gives the finite counterexample without any boundary
-regularity assumption. Section~\ref{sec:extend} extends the result to every
-positive maturity using the analyticity established in
-Appendix~\ref{app:analytic}.
+bounds. This finite argument uses monotonicity of the exercise boundary
+and the early exercise premium formula. Section~\ref{sec:extend} adds
+analyticity in time and in space to reach every positive maturity.
 
 \section{A uniform estimate for the stopping problem}\label{sec:cost}
 
@@ -172,7 +179,7 @@ In particular,
 \[
  A(t,x)-g(x)=B(t,x)-kD(t,x).
 \]
-It suffices for strict continuation to find a rule with cost below $B(t,x)/k$.
+Thus $D(t,x)\le B(t,x)/k$, with equality at any exercise point.
 
 \paragraph{Economic size.}
 In original units, nonnegativity in \eqref{eq:stop} and the option
@@ -187,13 +194,37 @@ family $U=2L$ we have $rT=2Le^{-L}\to0$. Thus the cost of a covering
 position can be arbitrarily close to the American price in absolute
 terms. The estimate need not be small uniformly over all horizons.
 
+\subsection{The cost as an occupation integral}
+
+For $t>0$ the exercise set in these coordinates is $x\ge b(t)$,
+where $b(t)>0$ is continuous and nondecreasing. Set $b(0)=0$.
+The early exercise premium is
+\[
+ A(t,x)-P(t,x)=k\int_0^t e^{-ku}
+       \Phi\left(\frac{x+mu-b(t-u)}{\sqrt{2u}}\right)\dd u .
+\]
+See Peskir \cite[Section 2]{peskir} for the premium formula and
+Chen and Chadam \cite{cc} for the boundary in the zero-dividend case.
+The log inverse spot convention reverses the usual stock-price
+inequality. The formal proof uses the Brownian stopping results of
+Reddel, Sukkar and Shublaq \cite{rss}. Subtracting the premium in
+\eqref{eq:cost} and using normal symmetry gives
+\begin{equation}\label{eq:eep}
+ D(t,x)=\int_0^t e^{-ku}
+       \Phi\left(\frac{b(t-u)-x-mu}{\sqrt{2u}}\right)\dd u .
+\end{equation}
+The integrand is the discounted probability that the process,
+started at $x$, is in continuation after elapsed time $u$.
+This formula lets us bound the optimal cost by replacing the moving
+boundary with fixed levels.
+
 \subsection{Why a logarithm appears}
 
 Let $\varphi=\Phi'$ be the standard normal density. For the rest of this section and Section~\ref{sec:complex},
 assume \eqref{eq:L} and fix
-\begin{equation}\label{eq:scale}
+\[
  M=10^8,\qquad x_0=L-M,\qquad t(s)=L+\sqrt{2L}\,s .
-\end{equation}
+\]
 Consider a rule that stops on reaching $L+y$ from $x_0$,
 with $y>-M$, or at expiry if earlier. Ignoring the cap for a moment,
 the expected travel time is $(M+y)/m$, since the drift is $m$.
@@ -231,11 +262,9 @@ steeply. A higher target increases the wait. The curve shows the
 explicit proxy, without any simulated data.}
 \end{center}
 
-The calculation suggests one good rule. The challenge is to exclude
-better rules that can respond to the whole path. We use the
-tangent $e^{-\xi}\ge1-\xi$ at the minimum. Its linear term cancels
-the expected waiting cost up to a small error, even when the stopping
-level is random.
+We now locate the actual exercise boundary near $L+a$. The figure
+motivates the scale. The proof uses \eqref{eq:eep} to control the
+optimal value over all stopping rules.
 
 \begin{lemma}\label{lem:cost}
 For real $|s|\le8192$ one has $0<t(s)<2L$ and
@@ -246,84 +275,104 @@ For real $|s|\le8192$ one has $0<t(s)<2L$ and
 \end{lemma}
 
 \begin{proof}
-Put $t=t(s)$, $a=\log\Phi(s)$, $d=M+a$, $H_0=L^{1/3}$ and
-$\delta=L^{-1/7}$. Integrating $\varphi$ over $[-8193,-8192]$ gives
-$-M/2\le a\le0$. In particular $M/2\le d\le M$. Throughout the
-estimates use $k=e^{-L}\le L^{-3}$ and $\log L\ge10^{12}$.
-
-\emph{Call estimate.}
-For $0\le u\le H_0$ and $|y|\le H_0$, put $\ell=t-u$ and $z=L+y>0$.
-Let $d_1=((1+k)\ell-z)/\sqrt{2\ell}$ and $d_2=d_1-\sqrt{2\ell}$. The European call
-formula gives
+Write $t=t(s)$, $a=\log\Phi(s)$, $H=64\log L$, $N=L^{1/4}$ and
+$\varepsilon=L^{-1/6}$. Integrating the normal density on
+$[-8193,-8192]$ gives $\Phi(s)\ge e^{-M/2}$, hence $-M/2\le a\le0$.
+Since $\log L\ge10^{12}$ and $k=e^{-L}$, we have
 \[
- \frac{e^{-ku}B(\ell,z)}{k}
- =e^{-y}e^{-ku}\big[\Phi(d_1)-e^{z-k\ell}\Phi(d_2)\big].
+ \begin{gathered}
+  10^{12}\le H\le N/1000,\qquad 0<\varepsilon\le1/100,\qquad 2kL\le1,\\
+  k(M+2)^2\le\varepsilon,\qquad 16e^{-H/16}\le\varepsilon,\qquad
+  10/N\le\varepsilon e^{-M/2},\qquad 20\varepsilon\le L^{-1/8}.
+ \end{gathered}
 \]
-Since $|\ell-L|\le8192\sqrt{2L}+H_0$, the identity
-\[
- d_1-s=s\big(\sqrt{L/\ell}-1\big)+(k\ell-u-y)/\sqrt{2\ell}
-\]
-gives $|d_1-s|\le10L^{-1/6}$ and $d_2\le-\sqrt L/2$. Indeed,
-$\ell\ge L/2$ and $|\sqrt{L/\ell}-1|\le 2(2\cdot8192+1)/\sqrt L$.
-Using
-$e^{z-k\ell}\varphi(d_2)=\varphi(d_1)$ and the normal tail bound yields
-$e^{z-k\ell}\Phi(d_2)\le\varphi(d_1)/|d_2|$. Thus the factor multiplying
-$e^{-y}$ differs from $\Phi(s)$ by at most $20L^{-1/6}$. As
-$20e^{M/2}L^{-1/6}\le\delta$, we have
-\begin{equation}\label{eq:call}
- (1-\delta)e^{a-y}\le \frac{e^{-ku}B(\ell,z)}{k}
-                  \le (1+\delta)e^{a-y}.
-\end{equation}
+For example the penultimate inequality follows from
+$(\log L)/12\ge M/2+\log 10$. Also $L/2<t-H<t+H<2L$.
 
-\emph{Upper bound.}
-Start at $x_0$ and stop at the first hit of $L+a$, capped at $t$.
-Then $\E\tau\le d/m$ since $X_\tau\le L+a$ and $\E W_\tau=0$.
-On a hit by $H_0$, the second term of \eqref{eq:stop} is at most
-$1+\delta$ by \eqref{eq:call}. On a later hit it is at most $e^{-a}$
-since $C(\ell,z)\le e^{-z}$, and at expiry it vanishes. Markov's inequality
-gives $\Prob(\tau>H_0)\le d/(mH_0)$. Hence
+\emph{Fixed levels.}
+For $0\le d\le M+1$ let
 \[
- D(t,x_0)\le d/m+1+\delta+e^{M/2}d/(mH_0)\le1+d+3\delta .
+ I_d(h)=\int_0^h e^{-ku}\Phi\left(\frac{d-mu}{\sqrt{2u}}\right)\dd u .
 \]
-Here $m\ge1/2$, so $d/m-d\le2ML^{-3}$ and the late-hit contribution
-is at most $2Me^{M/2}L^{-1/3}$. Each is below $\delta$.
-
-\emph{Lower bound.}
-It suffices to consider $\E\tau\le4M$ since the first term in
-\eqref{eq:stop} is at least $e^{-kt}\tau$. Write $Y=X_\tau-L$ and
-$G_0=\{\tau+|Y|\le H_0\}$. From $Y=-M+m\tau+\sqrt{2}W_\tau$
-and $\E W_\tau^2=\E\tau$ we have
-$\E(\tau+|Y|)\le9M+\sqrt{8M}\le10M$. In particular,
-$\Prob(G_0^c)\le10M/H_0$. The error in restricting the tangent bound
-$e^{a-Y}\ge1+a-Y$ to $G_0$ is controlled by
+Using the Gaussian density, reflecting the displacement and integrating
+first in time by Tonelli gives
+\[
+ I_d(\infty)=\int_{-d}^{\infty}
+ \frac{e^{-(1+k)|z|/2-mz/2}}{1+k}\dd z
+ =\frac{1+\int_{-d}^0 e^{kz}\dd z}{1+k}.
+\]
+Indeed the time integral of $(4\pi u)^{-1/2}
+e^{-z^2/(4u)-\gamma u}$ is $e^{-\sqrt{\gamma}|z|}/(2\sqrt{\gamma})$
+with $\gamma=k+m^2/4=(1+k)^2/4$.
+On $[-d,0]$ we have $1-kd\le e^{kz}\le1$, so the full integral lies
+between $1+d-k(1+d)^2$ and $1+d$. For $u\ge H$ we have $d-mu\le-u/2$.
+The normal tail bound makes the omitted integral at most
+$16e^{-H/16}$. Consequently
+\[
+ 1+d-2\varepsilon\le I_d(H)\le I_d(\infty)\le1+d .
+\]
+Monotonicity of $b$ in \eqref{eq:eep} now gives two comparisons.
+The first holds for $q>0$ and the second for $q\ge H$.
 \[
  \begin{aligned}
- \E[(1+a-Y)^+\mathbf{1}_{G_0^c}]
- &\le (1+M)\Prob(G_0^c)+\sqrt{8M\Prob(G_0^c)}\\
- &\le10M(1+M)L^{-1/3}+\sqrt{80}\,M L^{-1/6}<\delta .
+ b(q)\le x+d &\ \Longrightarrow\ D(q,x)\le 1+d,\\
+ b(q-H)\ge x+d &\ \Longrightarrow\ D(q,x)\ge 1+d-2\varepsilon.
  \end{aligned}
 \]
-The first line uses Cauchy--Schwarz on the stopped Brownian motion,
-since $(1+a-Y)^+\le1+M+\sqrt2|W_\tau|$. No independence
-of the discarded event is needed.
-By \eqref{eq:call} on $G_0$ and nonnegativity elsewhere, the expected
-cost is at least
+The first uses the entire integral. The second retains only $0<u\le H$.
+
+\emph{Call estimate.}
+For $q=t+v$, $|v|\le H$ and $|y|\le M+1$, put $z=L+y>0$ and
+$d_1=((1+k)q-z)/\sqrt{2q}$, $d_2=d_1-\sqrt{2q}$. The call is out
+of the money, so the European formula gives
 \[
- e^{-kt}\E\tau+(1-\delta)(1+d-m\E\tau-\delta)
-       \ge (1-\delta)(1+d-\delta),
+ \frac{B(q,z)}{k}= e^{-y}\left[\Phi(d_1)-e^{z-kq}\Phi(d_2)\right].
 \]
-where the coefficient $e^{-kt}-(1-\delta)m$ of $\E\tau$ is nonnegative
-since $kt\le 2L^{-2}\le\delta$. The two bounds imply the claimed error
-since $(M+3)\delta\le L^{-1/8}$. Finally, \eqref{eq:call} gives an
-immediate stopping cost of at least $(1-\delta)e^d$, strictly more
-than the upper bound. This proves strict continuation.
+Rationalizing the square roots gives
+$|\sqrt{2L}-\sqrt{2q}|\le20000$. Thus
+\[
+ |d_1-s|\le\frac{8192\cdot20000+H+1+M+1}{\sqrt{2q}}
+       \le 1/N,\qquad d_2\le-N,
+\]
+since $\sqrt{2q}\ge N^2$ and $kq\le1$.
+The identity $e^{z-kq}\varphi(d_2)=\varphi(d_1)$ and the normal
+tail bound imply $e^{z-kq}\Phi(d_2)\le 1/N$. Since $\Phi$ is
+$1$-Lipschitz and $2/N\le\varepsilon\Phi(s)$, we obtain
+\begin{equation}\label{eq:call}
+ (1-\varepsilon)e^{a-y}\le B(q,L+y)/k
+                        \le(1+\varepsilon)e^{a-y}.
+\end{equation}
+
+\emph{Locating the boundary.}
+Set $z_\pm=L+a\pm10\varepsilon$. If $b(t-H)\le z_-$, exercise there
+would give $D(t-H,z_-)=B(t-H,z_-)/k\le1$ by the first comparison
+with $d=0$. But \eqref{eq:call} gives the lower bound
+$(1-\varepsilon)e^{10\varepsilon}>1$.
+
+Conversely, if $b(t)\ge z_+$, the second comparison with $q=t+H$
+and $d=0$ gives $D(t+H,z_+)\ge1-2\varepsilon$. This contradicts
+\[
+ D(t+H,z_+)\le B(t+H,z_+)/k
+ \le(1+\varepsilon)e^{-10\varepsilon}<1-2\varepsilon .
+\]
+Both strict inequalities follow from $e^{10\varepsilon}\ge1+10\varepsilon$
+and $\varepsilon\le1/100$. We have proved
+\[
+ x_0<z_-<b(t-H)\le b(t)<z_+ .
+\]
+In particular $x_0$ lies in strict continuation. Using the two comparisons
+again with distances $z_\pm-x_0=M+a\pm10\varepsilon$ yields
+\[
+ 1+M+a-12\varepsilon\le D(t,x_0)\le 1+M+a+10\varepsilon .
+\]
+This implies \eqref{eq:real}.
 \end{proof}
 
 \section{The obstruction at complex times}\label{sec:complex}
 
 \subsection{Payoff measures and the limit at expiry}
 
-For a positive Radon measure $\mu$ on the normalized log inverse spot
+For a positive Borel measure $\mu$ on the normalized log inverse spot
 line define, for $t>0$,
 \[
  \mathcal P_t\mu(x)=\int_{\R} Q_t(x,y)\,\mu(\dd y),\qquad
@@ -332,8 +381,8 @@ line define, for $t>0$,
 \]
 A representing measure satisfies $\mathcal P_t\mu\ge g$ for $0<t\le U$,
 with equality to $A$ wherever $A>g$. The ordinary payoff $f$ corresponds
-to $\mu(\dd y)=K^{-1}f(Ke^{-y})\dd y$. Finiteness at one point and
-positivity of the kernel imply local finiteness.
+to $\mu(\dd y)=K^{-1}f(Ke^{-y})\dd y$. Finiteness at one point implies local finiteness
+because the kernel has a positive minimum on each compact set.
 
 In \cite[(3.5)--(3.8)]{ckl} a measure $\nu$ on log spot $z$ is priced
 using a ratio of transition densities. Write $\rho(z)$ for the fixed,
@@ -348,26 +397,31 @@ continuous. We need no pointwise value at an atom.
 We claim that $\mu\ge g(y)\dd y$. Fix $0<t_0<U$.
 At $x=0$ the put is in strict continuation, so
 $\int Q_{t_0}(0,y)\,\mu(\dd y)=A(t_0,0)<\infty$.
-For a nonnegative continuous test function $\psi$ of compact support,
-Tonelli's theorem gives
+Take a compact set $E$ in a bounded open set $O$, and choose
+$\delta>0$ with $|y-x|\ge\delta$ for $x\in E$, $y\notin O$.
+If $0<t\le t_0/4$, then
 \[
- \int\psi(x)g(x)\dd x
- \le \int\psi(x)\mathcal P_t\mu(x)\dd x
- =\int \psi_t(y)\,\mu(\dd y),\quad
- \psi_t(y)=\int\psi(x)Q_t(x,y)\dd x.
+ Q_t(x,y)\le C_E\sqrt t\,Q_{t_0}(0,y)
+ \qquad(x\in E,\ y\notin O),
 \]
-Gaussian approximation gives $\psi_t(y)\to\psi(y)$ and
-$|\psi_t|\le\|\psi\|_\infty$. Outside a fixed compact set,
-$|y-x-mt|\ge |y|/2$ on the support for $0<t\le t_0/8$.
-Hence there
+where $C_E$ may depend on $O$ and $t_0$. Indeed, in the ratio of
+kernels the terms linear in $y$ cancel, and
 \[
- |\psi_t(y)|\le C t^{-1/2}e^{-y^2/(16t)}
- \le C' e^{-y^2/(2t_0)}\le C'' Q_{t_0}(0,y).
+ \frac{y^2}{4t_0}\le\frac{(y-x)^2}{8t}+\frac{x^2}{2t_0}.
 \]
-The middle bound uses monotonicity in $t$ for large $|y|$.
-In the last bound the extra quadratic decay absorbs the linear drift term.
-Dominated convergence proves the claim by testing against all such
-$\psi$. In particular $\eta=(\mu-g(y)\dd y)/k$ is a positive measure.
+The remaining factor $t^{-1/2}e^{-\delta^2/(8t)}$ is at most
+$8\sqrt t/\delta^2$. For $y\in O$ use
+$\int_{\R}Q_t(x,y)\dd x=e^{-kt}\le1$.
+Integrating the coverage inequality on $E$ and applying Tonelli yields
+\[
+ \int_E g(x)\dd x\le\mu(O)
+ +|E|C_E\sqrt t\,\mathcal P_{t_0}\mu(0).
+\]
+Letting $t$ decrease to zero, taking the infimum over $O$, and using
+regularity of locally finite Borel measures on $\R$ gives the claim.
+Thus $\mu=g(y)\dd y+k\eta$ for a positive measure $\eta$.
+This decomposition avoids subtracting two infinite masses on an
+unbounded set.
 
 \begin{proposition}\label{prop:long}
 Under \eqref{eq:L} there is no measure $\mu\ge g(y)\dd y$ for which
@@ -447,10 +501,9 @@ Domain or scale & Purpose in the proof\\
 \midrule
 $[-8192,8192]$ & Real interval covering the comparison times in $s$ units\\
 $|s|<5200$ & Holomorphic extension by Gaussian domination\\
-$|s|\le5120$ & Closed disk containing the outer ellipse\\
-$[-4096,4096]$ & Segment on which the approximation is small\\
-$2048$ & Half the segment radius in the ellipse parametrization\\
-$|s|\le128$ & Disk inside the intermediate ellipse\\
+$|s|\le5120$ & Closed disk on which the bound for $F$ holds\\
+$[-4096,4096]$ & Common diameter of the two half-disks\\
+$|s|\le101$ & Region where the residual is small\\
 $|s|<100$ & Contains a zero and leaves room for a unit Cauchy circle\\
 \bottomrule
 \end{tabular}
@@ -467,18 +520,21 @@ throughout the disk. We use a quantitative version of this observation.
 There exists $\zeta$ with $|\zeta|<100$ such that $\Phi(\zeta)=0$.
 \end{lemma}
 \begin{proof}
-Otherwise $\Lambda=\log(2\Phi)$, with $\Lambda(0)=0$, would be holomorphic on
-$|z|<100$. Integration on a straight segment gives $\re \Lambda\le90^2$
-on $|z|=90$. The nonnegative function $90^2-\re \Lambda(90e^{i\theta})$
-has mean $90^2$, so its third Fourier coefficient has modulus at most
-$90^2$. This coefficient equals $-90^3[z^3]\Lambda/2$, where $[z^3]\Lambda$ is
-the third Taylor coefficient. Hence $|[z^3]\Lambda|\le2/90$. But with
-$c=\sqrt{2/\pi}$ we have
+If $\Phi$ had no zero there, the disk would admit a holomorphic
+logarithm $\Lambda=\log(2\Phi)$ with $\Lambda(0)=0$.
+Integration along a segment gives $|2\Phi(z)|\le202e^{5000}$
+on the open disk, hence $\re\Lambda\le10000$. Borel--Carath\'eodory
+on disks with radii increasing to $100$ gives
 \[
-  2\Phi(z)=1+cz-cz^3/6+O(z^5),\qquad
-  [z^3]\Lambda=c^3/3-c/6>0.03>2/90 .
-  \qedhere
+ \max_{|z|=75}|\Lambda(z)|\le\frac{2\cdot75}{100-75}\,10000=60000.
 \]
+Cauchy's estimate implies $|\Lambda^{(4)}(0)|\le4!\,60000/75^4<1/20$.
+But for $c=\sqrt{2/\pi}$ the expansion
+$2\Phi(z)=1+cz-cz^3/6+O(z^5)$ gives
+\[
+ \Lambda^{(4)}(0)=c^2(4-6c^2)>1/20,
+\]
+since $1/2<c^2<16/25$. This is a contradiction.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:long}]
@@ -491,26 +547,37 @@ without differentiating it, define
 Then $J'=\Phi F'-\varphi$. Replacing $F$ by $\log\Phi$ in this formula
 for $J$ on the real interval gives zero identically. Thus
 \[
- \max_{[-4096,4096]}|J|\le3L^{-1/8}\le L^{-1/9},\qquad
- \max_{|z|\le5120}|J|\le L^2.
+ \max_{[-4096,4096]}|J|\le4098 L^{-1/8}\le L^{-1/9},\qquad
+ \max_{|z|\le4096}|J|\le L^2.
 \]
-For the second bound, both $|\varphi|$ and $|\Phi|$ are at most $e^M$
-on this disk and $10^5e^{3M}\le L$.
+For the first bound use $|\varphi|\le1$ on the real line and an
+integration path of length at most $4096$. For the second,
+$|\varphi|,|\Phi|\le e^M$ on the disk by direct integration and
+$10^5e^{3M}\le L$.
 
-Apply Hadamard's three-circles theorem on $1\le |\nu|\le2$ to
-$J(2048(\nu+\nu^{-1}))$. The inner circle maps to $[-4096,4096]$ and
-the outer circle stays within $|z|\le5120$. On $|\nu|=e^{1/32}$ the
-interpolated bound is
+Put $R=4096$ and $\ell=\log L$. On the half-disk
+$|z|\le R$, $\alpha\operatorname{Im}z\ge0$ with $\alpha\in\{-1,1\}$,
+use the polynomial
 \[
- L^{-(1-\theta)/9+2\theta}\le L^{-2/189},
- \qquad \theta=\frac{1}{32\log 2}<\frac{1}{21}.
+ p_\alpha(z)=z^2/R^2-2i\alpha z/R .
 \]
-The image ellipse has minor semiaxis $4096\sinh(1/32)>128$.
-By the maximum principle the same bound holds throughout $|z|\le128$.
-At the zero from Lemma~\ref{lem:zero} we have $J'(\zeta)=-\varphi(\zeta)$.
-Cauchy's estimate on the unit circle about $\zeta$ now gives
+Its real part is nonnegative on the diameter and at least one on the
+semicircle, where it equals $1+2u(1-u)$ for
+$u=|\operatorname{Im}z|/R$. Thus
 \[
- e^{-5001}<|\varphi(\zeta)|=|J'(\zeta)|\le L^{-2/189}<e^{-5001},
+ \left|J(z)\exp\left(\ell/9-(19\ell/9)p_\alpha(z)\right)\right|\le1
+\]
+on both boundary pieces. The maximum principle gives the same bound
+inside. For $|z|\le101$ choose the half-disk containing $z$.
+Then $\re p_\alpha(z)\le(101/R)^2+202/R\le1/20$, whence
+$|J(z)|\le e^{-\ell/180}$.
+
+At the zero in Lemma~\ref{lem:zero}, $J'(\zeta)=-\varphi(\zeta)$.
+The unit circle about $\zeta$ lies in $|z|\le101$. Cauchy's estimate
+therefore gives
+\[
+ e^{-5002}<|\varphi(\zeta)|=|J'(\zeta)|
+ \le e^{-\ell/180}<e^{-5002},
 \]
 a contradiction.
 \end{proof}
@@ -518,30 +585,17 @@ a contradiction.
 \begin{examplecor}
 Take $K=1$, $\sigma=\sqrt{2}$, $L=\exp(10^{12})$, $r=e^{-L}$
 and $T=2L$. Here $U=2L$, so Proposition~\ref{prop:long} excludes
-representation, even by a positive measure. This conclusion uses
-no regularity of the exercise boundary.
+representation, even by a positive measure. This conclusion
+requires no analytic continuation of the American price.
 \end{examplecor}
 
 \section{Extension to arbitrary maturity}\label{sec:extend}
 
 Here $k>0$ is arbitrary until we apply Proposition~\ref{prop:long}.
-For positive remaining time the stopping set is $x\ge b(t)$ with
-$b(t)>0$. The boundary is continuous at zero and smooth for $t>0$.
-The early exercise premium formula in normalized coordinates is
-\begin{equation}\label{eq:eep}
- A(t,x)=P(t,x)+k\int_0^t e^{-k(t-s)}
- \Phi\left(\frac{x-b(s)+m(t-s)}{\sqrt{2(t-s)}}\right)\dd s .
-\end{equation}
-See Peskir \cite[Section 2, (2.7) and (2.18)]{peskir} for the stopping
-set, smooth fit and the premium formula. For smoothness we use the
-zero-dividend analysis of Chen and Chadam \cite[Theorem 2.2 and
-Remark 2.2, pp.~7--8 of the author manuscript]{cc}. Their log spot
-has the opposite sign, so $b=-s$ in their notation. Only $C^2$
-away from zero is needed as input to Appendix~\ref{app:analytic}.
-Reddel, Sukkar and Shublaq \cite[Inputs from the formalisation]{rss}
-also describe positive-time boundary analyticity and time analyticity
-of the continuation price in their Lean project. We give a separate
-argument in Lemma~\ref{lem:analytic}.
+The argument uses two facts from Appendix~\ref{app:analytic}.
+At each fixed $x$ the value is analytic in time while waiting is
+strictly better. At each fixed $t>0$ it is analytic on $x<b(t)$.
+We use the two facts successively.
 
 \begin{propagation}
 Fix any $k>0$. Suppose a positive measure $\mu$ gives
@@ -606,7 +660,7 @@ under the integral, justified by finiteness at $p/2$. Likewise
 $(-1)^j\Delta_h^j\mathcal L(p)\ge0$ for forward differences with
 step $h>0$, since the multiplier is $(1-e^{-hy^2})^j$.
 
-For $k=0.75$ the \href{https://github.com/k-farrell/research/blob/v0.2.0/american-put-verification/explore_monotonicity.py}{accompanying script} approximates both put prices
+For $k=0.75$ the \href{https://github.com/k-farrell/research/blob/v0.3.0/american-put-verification/explore_monotonicity.py}{accompanying script} approximates both put prices
 on the same Cox--Ross--Rubinstein tree. At $p=i/8$, $i=1,\ldots,8$,
 all available signed differences with $h=1/8$ through order seven
 were positive at 512, 1024 and 2048 steps. These finite calculations
@@ -622,187 +676,151 @@ ordinary parameter ratio would rule out representation there.
 Passing that test alone would leave the other stock prices to check.
 
 \clearpage\appendix
-\section{Analyticity in the continuation region}\label{app:analytic}
+\section{Analyticity in continuation}\label{app:analytic}
 
 \begin{lemma}\label{lem:analytic}
-The map $t\mapsto b(t)$ is real analytic for $t>0$, and $A$ is real
-analytic where $t>0$ and $x<b(t)$.
+Let $k>0$. For fixed $x$, $A(t,x)$ is real analytic in $t$ on
+$\{t>0:x<b(t)\}$. For fixed $t>0$, it is real analytic in $x$ on
+$(-\infty,b(t))$.
 \end{lemma}
 
 \begin{proof}
-Fix $0<\alpha<t_0<\beta$. Write
-\[
- \mathcal{K}(v,z)=\frac{e^{-kv}}{\sqrt{4\pi v}}
-                 \exp\left(-\frac{(z+mv)^2}{4v}\right).
-\]
-For real arguments $\mathcal K(v,z)\le(4\pi v)^{-1/2}$.
-This integrable bound justifies one spatial derivative in
-\eqref{eq:eep} up to the boundary. Smooth fit then gives
-\begin{equation}\label{eq:fit}
- 0=P_x(t,b(t))-g'(b(t))
-      +k\int_0^t\mathcal{K}(t-s,b(t)-b(s))\dd s .
-\end{equation}
+\emph{Time.}
+We use the formal regularity theorems of Reddel, Sukkar and Shublaq
+\cite{rss}. We give the precise inputs here because smoothness by
+itself would not justify continuation. Write $B_*(v)$ for the exercise
+boundary in stock units, so
+$b(t)=\log K-\log B_*(2t/\sigma^2)$. In the zero-dividend setting the
+stock boundary is continuous, nonincreasing, strictly between $0$ and
+$K$ at positive times and bounded below by the perpetual boundary.
+The American price equals the premium representation, agrees with
+exercise at the boundary and is nondecreasing in remaining time.
 
-\emph{A change of time.}
-Let $\mathcal X$ be the Banach space of complex $C^1[0,\beta]$
-functions vanishing on $[0,\alpha]$. Choose a smooth real function
-$\chi$ supported in $(\alpha,\beta)$ with $\chi(t_0)=1$.
-For $\lambda\in\mathbb C$ and $u\in\mathcal X$ put
-$\theta(t)=t+\lambda\chi(t)$ and $B_u=b+u$.
-For $t\ge\alpha$ define
-\begin{align*}
- \mathcal F(\lambda,u)(t)
-  ={}&P_x(\theta(t),B_u(t))-e^{-B_u(t)}\\
-    &+k\int_0^t\mathcal K\big(\theta(t)-\theta(s),B_u(t)-B_u(s)\big)
-      \theta'(s)\dd s .
-\end{align*}
-Set $\mathcal F(\lambda,u)=0$ on $[0,\alpha]$. Equation~\eqref{eq:fit}
-gives $\mathcal F(0,0)=0$. The aim is to solve for $u$
-as a function of $\lambda$. On the real axis this will recover the
-time shift of $b$ without differentiating the unknown shift twice.
+In \cite{rss}, the Brownian stopping results supply these properties
+for the natural filtration. Contact and monotonicity give the uniform
+analytic extensions of the normalized boundary gap through
+\texttt{BoundaryHeatData.of\_monotone\_premium}. Their boundary
+regularity theorem then gives analyticity of $B_*$ for positive times.
+Their fixed-stock premium theorem gives time analyticity on
+$\{v>0:S>B_*(v)\}$. Setting $S=Ke^{-x}$, rescaling time by the
+positive factor $2/\sigma^2$ and dividing the price by $K$ proves
+the first assertion. The exact applications are in
+\href{https://github.com/k-farrell/research/blob/7f2b71e6411ae2234c2af0a18ff7e742f9faf815/american-put-verification/lean/PutVerification/Brownian.lean}{\texttt{Market.time\_analytic}}.
 
-\emph{Holomorphic dependence.}
-Take $|\lambda|\|\chi'\|_\infty<1/2$ and $\|u\|_{C^1}<1$,
-shrinking the neighborhood if necessary. The pointwise terms are
-holomorphic with bounded first time derivatives on this range.
-Indeed, the Gaussian formula for $P$ is holomorphic for complex spot
-coordinate and $\re t>0$, and $\re\theta(t)\ge\alpha/2$ for
-$t\ge\alpha$. For $s\le\alpha/2$ the times stay separated, so
-differentiating in $t$ requires no derivative of $b$ near zero.
-For $s\ge\alpha/2$ put $v=t-s$ and write
-$\Delta f=f(t)-f(t-v)$. With $a=\Delta\theta/v$ and
-$q=\Delta B_u/v+ma$ the kernel becomes
+Here is why local boundary analyticity suffices for the premium
+integral. Write $q=t_0+\lambda$ and change variables to $s=q-u$ in
+\eqref{eq:eep}. Split the integral at $t_0-h$, where $h>0$ is small.
+On the first piece $s$ stays real and $q-s$ stays away from zero.
+On the last piece set
 \[
- \mathcal K(\Delta\theta,\Delta B_u)
-   =v^{-1/2}(4\pi a)^{-1/2}\exp[-kva-vq^2/(4a)].
+ s=t_0-h+\theta(h+\lambda),\qquad
+ q-s=(1-\theta)(h+\lambda),\qquad 0\le\theta<1 .
 \]
-At fixed $v$, $a$ stays close to one, $a_t=O(1)$, $q=O(1)$ and
-$q_t=O(v^{-1})$, since $B_u$ is only required to be $C^1$ here.
-More explicitly,
-\[
- |a-1|\le |\lambda|\|\chi'\|_\infty,\qquad
- |a_t|\le|\lambda|\|\chi''\|_\infty,\qquad
- |q_t|\le 2\|B_u'\|_{\infty,[\alpha/2,\beta]}/v+|m||a_t|.
-\]
-Writing $E=-kva-vq^2/(4a)$, we have
-\[
- E_t=-kv a_t-vqq_t/(2a)+vq^2a_t/(4a^2).
-\]
-Thus $E,E_t$ are bounded. Including
-$\theta'(t-v)$, both the integrand and its time derivative are bounded
-by $Cv^{-1/2}$. The upper endpoint $v=t-\alpha/2$ is regular.
-Dominated convergence gives a continuous derivative. At $\alpha$
-the value and right derivative match the zero extension because
-$u=u'=0$ on $[0,\alpha]$ and $\chi$ vanishes nearby.
+For complex $\lambda$ near zero use the local holomorphic extension
+of $b$ near $t_0$ and the principal square root. As $b(t_0)-x>0$,
+choosing $h$ small and then $|\lambda|/h$ small places
+$(b(s)-x-m(q-s))/\sqrt{2(q-s)}$ in the cone
+$\re w\ge4|\operatorname{Im}w|$ uniformly in $\theta$.
+The bound below justifies holomorphic integration on this piece too.
 
-These bounds give local boundedness in $\mathcal X$. Along each
-complex parameter line, Cauchy's formula applies pointwise to the value
-and its time derivative, by the same majorants. The Taylor remainders
-on a smaller parameter disk are consequently uniform in the $C^1$
-norm. This proves line holomorphy and hence, by local boundedness,
-Banach-space holomorphy.
+\emph{Space.}
+Fix $t>0$, $x<b(t)$ and put $R=(b(t)-x)/8$.
+The European price is analytic in $x$ by the normal formula. For the
+integral in \eqref{eq:eep} replace $x$ by $x+z$, $|z|<R$, and put
+\[
+ w(u,z)=\frac{b(t-u)-x-mu-z}{\sqrt{2u}}.
+\]
+Continuity at $t$ gives $\delta\in(0,t)$ such that
+$b(t-u)-x-mu>5R$ for $0<u<\delta$. Thus
+$\re w\ge4|\operatorname{Im}w|$ there. For $u\ge\delta$ we instead
+have $|\operatorname{Im}w|\le R/\sqrt{2\delta}$.
 
-\emph{Linearization.}
-Before collecting terms, differentiation in a direction $u$ gives
+To bound $\Phi(w)$ write $w=a+ic$ and integrate vertically from $a$.
+The real value $\Phi(a)$ lies in $[0,1]$, and
 \[
- [P_{xx}(t,b(t))-g''(b(t))]u(t)
- +k\int_0^t\mathcal K_z(t-s,b(t)-b(s))[u(t)-u(s)]\dd s .
+ |\Phi(a+ic)-\Phi(a)|\le
+ \frac{|c|}{\sqrt{2\pi}}\exp\big((c^2-a^2)/2\big).
 \]
-The integral is legitimate since $b(t)-b(s)=O(t-s)$ near the
-diagonal and hence $\mathcal K_z=O((t-s)^{-1/2})$ there.
-For $t\ge\alpha$ the derivative in the second variable at the origin is
-\begin{equation}\label{eq:lin}
- D_u\mathcal F(0,0)[u](t)
- =\frac{k}{2}u(t)
-   -k\int_\alpha^t\mathcal K_z(t-s,b(t)-b(s))u(s)\dd s .
-\end{equation}
-To check the diagonal coefficient, differentiate $A_x-g'=0$ in
-the stopping region at $x=b(t)+h$ for $h>0$ and let $h\downarrow0$.
-For each fixed $h>0$ the extra spatial derivative is justified
-locally by Gaussian decay $O(v^{-3/2}e^{-c_h/v})$ as $v=t-s\to0$,
-where $c_h>0$. Write $z=b(t)-b(s)$. In
-\[
- \mathcal K_z(v,z+h)
- =-\frac{z+mv}{2v}\mathcal K(v,z+h)
-  -\frac{h}{2v}\mathcal K(v,z+h)
-\]
-the first term converges under the integral by domination.
-For the second, put $q_0=m+z/v$ and substitute $w=h/(2\sqrt v)$.
-Its integral over $0<v<t$ becomes
-\[
- -\frac1{\sqrt\pi}\int_{h/(2\sqrt t)}^\infty e^{-w^2}
-     e^{-kv-hq_0/2-vq_0^2/4}\dd w,\qquad v=\frac{h^2}{4w^2}.
-\]
-For each fixed $t>0$, $q_0$ is bounded since $z=O(v)$ as $v\to0$.
-For $0<h\le1$ the integrand extended by zero is bounded by
-$Ce^{-w^2}$ and its exponential correction tends to one for $w>0$.
-Dominated convergence therefore gives the limit $-1/2$.
-Hence $P_{xx}(t,b(t))-g''(b(t))$ plus the integral of
-$k\mathcal K_z(v,z)$ over $0<v<t$ equals $k/2$, as claimed.
-
-\emph{Invertibility.}
-At fixed $v=t-s$ and $s\ge\alpha$ we have
-$\partial_t q_0=(b'(t)-b'(t-v))/v=O(1)$ by boundedness of $b''$
-on $[\alpha,\beta]$. Thus $\mathcal K_z(v,z)=-q_0\mathcal K(v,z)/2$
-and its $t$-derivative are $O(v^{-1/2})$.
-Let $\mathcal V$ denote the integral operator in \eqref{eq:lin} without
-its factor $-k$. In the variable $v$, differentiating its upper limit
-$t-\alpha$ produces no term because $u(\alpha)=0$. In fact, with $R(t,v)=\mathcal K_z(v,b(t)-b(t-v))$,
-\[
- (\mathcal Vu)'(t)=\int_0^{t-\alpha}
- [R_t(t,v)u(t-v)+R(t,v)u'(t-v)]\dd v .
-\]
-This is $O(\sqrt{t-\alpha})\|u\|_{C^1}$ at the join, so $\mathcal V$
-preserves $\mathcal X$. In the equivalent
-norm $\|u\|_N=\sup_t e^{-Nt}(|u(t)|+|u'(t)|)$, the product rule thus gives
-\[
- \|\mathcal Vu\|_N\le C\|u\|_N
-       \int_0^\infty e^{-Nv}v^{-1/2}\dd v
-      =C\sqrt{\pi/N}\,\|u\|_N .
-\]
-Taking $N$ large makes $2\mathcal V$ a contraction. A Neumann
-series inverts $(k/2)(I-2\mathcal V)$ because $k>0$.
-
-\emph{Conclusion.}
-The analytic implicit function theorem gives a unique small
-holomorphic solution $u(\lambda)$ to $\mathcal F(\lambda,u)=0$. For small real $\lambda$
-we have $\theta'>0$ and $\theta$ fixes both endpoints.
-Changing variables in \eqref{eq:fit} shows that the solution is
-$b\circ\theta-b$, which tends to zero in $\mathcal X$ as $\lambda\to0$.
-Evaluation at $t_0$ proves analyticity of $b(t_0+\lambda)$.
-Make the same real change of variables in \eqref{eq:eep} at $t_0$
-for fixed $x<b(t_0)$. For complex $\lambda$ use the implicit solution
-$B_{u(\lambda)}(s)$ in place of $b(\theta(s))$. This defines the
-extension without assuming a complex continuation of the boundary.
-Put $d=b(t_0)-x>0$ at the real base point. As $s\uparrow t_0$,
-the numerator of the transformed argument is uniformly close to $-d$
-for small perturbations. Moreover
-$(\theta(t_0)-\theta(s))/(t_0-s)$ stays uniformly close to one.
-Using the principal square root, the argument thus has the form
-$-R e^{i\omega}$ with $R>0$ and $|\omega|\le\omega_0<\pi/4$.
-Integration on the ray gives
-\[
- |\Phi(-Re^{i\omega})|\le\tfrac12+
- \frac{1}{\sqrt{2\pi}}\int_0^\infty
-       e^{-z^2\cos(2\omega_0)/2}\dd z <\infty .
-\]
-The remaining factors are bounded. Away from this endpoint
-all time differences stay separated from zero. Holomorphic integration
-now gives a joint extension in $\lambda$ and the spatial coordinate.
-For real perturbations this is $A(t_0+\lambda,x)$, proving the claim.
+This is bounded both in the cone $a\ge4|c|$ and in any horizontal
+strip of bounded imaginary part. The integrand is therefore holomorphic
+in $z$ with a uniform integrable bound on $0<u\le t$.
+Holomorphic integration and \eqref{eq:cost} give the second assertion.
 \end{proof}
 
-\paragraph{Use of generative AI.}
-The reported model, GPT-6.3 Astra (OpenAI), developed the proposed
-argument and drafted the manuscript. It also assisted with the review
-and the accompanying Python checks of selected estimates and examples.
-Further AI assistance included a referee-style critique, revisions
-and the exploratory tree calculation. Independent human verification
-of the argument is still needed.
+\clearpage\section{What Lean verifies}\label{app:lean}
 
-\phantomsection
+The \href{https://github.com/k-farrell/research/tree/7f2b71e6411ae2234c2af0a18ff7e742f9faf815/american-put-verification/lean}{source at revision \texttt{7f2b71e}}
+uses Lean 4.36.0, mathlib and the pinned American put library of
+Reddel, Sukkar and Shublaq \cite{rss}.
+
+The main declaration,
+\href{https://github.com/k-farrell/research/blob/7f2b71e6411ae2234c2af0a18ff7e742f9faf815/american-put-verification/lean/PutVerification/Stock.lean#L152}{\texttt{PutVerification.theorem\_one}},
+quantifies over a probability space carrying a jointly measurable
+Brownian motion with almost surely continuous paths. The American
+value is the supremum over stopping times bounded by maturity in its natural
+filtration. The function case uses the discounted expectation of a
+measurable terminal stock payoff. For measures the definition requires
+finite prices in strict continuation and permits infinite prices outside it.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Declaration in \texttt{PutVerification}\\
+\midrule
+Uniform stopping estimate & \texttt{Model.estimate}\\
+Domination at expiry & \texttt{expiry\_dominance}\\
+One-price obstruction & \texttt{finite\_window}\\
+Finite example, functions & \texttt{finite\_counterexample\_stock}\\
+Finite example, measures & \texttt{finite\_counterexample\_measure}\\
+Finiteness at all maturities & \texttt{all\_prices\_finite}\\
+Propagation of equality & \texttt{agreement\_all}\\
+Both conclusions of Theorem~\ref{thm:main} & \texttt{theorem\_one}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The two finite declarations specialize the model to $K=1$,
+$\sigma=\sqrt{2}$, $r=\exp(-L)$ and $T=2L$ with
+$L=\exp(10^{12})$. The general declaration takes $K,T>0$ as inputs.
+The pricing identity for functions uses the Gaussian law of the log
+stock price. For a positive measure no density is assumed. In particular,
+\texttt{expiry\_dominance} derives the inequality against the ordinary
+put measure from positive-time coverage.
+
+The 26 axiom reports in \texttt{Audit.lean} list only propositional
+extensionality, classical choice and quotient soundness. The formal
+proof contains no unfinished steps. The \texttt{verify.sh} script
+builds the project, checks these dependencies and replays each local
+proof module with Lean's kernel. The
+\href{https://github.com/k-farrell/research/blob/v0.3.0/american-put-verification/lean/README.md}{proof guide}
+gives instructions for reproducing the checks.
+
+The stopping comparisons in Section~\ref{sec:cost}, the two half-disks
+in Section~\ref{sec:complex} and the separate analyticity statements
+in Appendix~\ref{app:analytic} follow the formal argument. The earlier
+draft's separate implicit-function calculation is unnecessary for
+this proof. The economic illustration, the approximate strike test
+and the discussion of prior work lie outside the formal theorem.
+Independent human review of the financial definitions and the
+written argument remains welcome.
+
+\paragraph{Use of generative AI.}
+The reported model, GPT-6.3 Astra (OpenAI), developed the initial
+argument and drafted the manuscript. AI assistance also contributed
+to the critique, revisions, numerical experiments and Python checks.
+OpenAI Codex developed the accompanying Lean formalization using
+the libraries credited above and helped revise the exposition to
+follow the formal proof. Independent human review is pending.
+
+\clearpage\phantomsection
 \addcontentsline{toc}{section}{References}
 \begin{thebibliography}{9}\small\setlength{\itemsep}{2pt}
+\bibitem{proof}
+\href{https://github.com/k-farrell/research/tree/7f2b71e6411ae2234c2af0a18ff7e742f9faf815/american-put-verification/lean}{\emph{A Lean proof of the American put counterexample}}.
+Accompanying proof files and verification script, revision
+\texttt{7f2b71e}, December 2026.
+
 \bibitem{cc}
 X.~Chen and J.~Chadam (2007).
 \art{10.1137/S0036141003437708}{A mathematical analysis of the optimal

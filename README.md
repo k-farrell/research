@@ -1,26 +1,26 @@
-# Can a single European payoff represent an American put?
+# A Counterexample to European Representation of the American Put
 
-**Draft for mathematical review · v0.2.0 · 20 December 2026**
+**v0.3.0 · 31 December 2026 · Theorem 1 verified in Lean 4 · Independent human review pending**
 
-[Read the paper (PDF)](american-put-verification/american-put.pdf) · [Review notes](american-put-verification/REVIEW.md) · [LaTeX source](american-put-verification/american-put.tex) · [Reproduce the checks](american-put-verification/README.md#reproduce-the-checks)
+[Read the paper](american-put-verification/american-put.pdf) · [Formal theorem](american-put-verification/lean/PutVerification/Stock.lean#L152) · [Reproduce the proof](american-put-verification/lean/README.md#reproduce-the-proof) · [Review notes](american-put-verification/REVIEW.md)
 
-An American put lets its holder sell a stock at a fixed price before or at expiry. Could a single payment based only on the final stock price cover immediate exercise at every date and stock price, while matching the American put’s value exactly wherever waiting is better?
+Can a single payment based on the final stock price cover immediate exercise at every date and stock price, yet match the American put’s value wherever waiting is strictly better?
 
-The [manuscript](american-put-verification/american-put.pdf) proposes a counterexample in the Black–Scholes model without dividends. It uses an extremely small positive interest rate relative to variance. The question remains open for ordinary market parameters. The argument concerns exact representation and does not rule out close approximations or dynamic hedging.
+**No, in an explicit range of the dividend-free Black–Scholes model.** For any positive strike and maturity, if $r>0$, $\sigma>0$ and
 
-[**Lean proof of Theorem 1**](american-put-verification/lean/README.md) · [Formal statement](american-put-verification/lean/PutVerification/Stock.lean) · [Verification script](american-put-verification/lean/verify.sh)
+$$
+\log\!\left(\frac{\sigma^2}{2r}\right)\geq\exp(10^{12}),
+$$
 
-The Lean proof covers the explicit finite counterexample and the extension to all positive maturities under the stated rate condition. It uses alternative arguments for several steps, including the analyticity needed for Section 4. The separate derivation in Appendix A remains open for review.
+no measurable terminal payoff with finite prices has both properties. The same obstruction holds for positive measures, including atoms. The condition requires an extremely small interest rate relative to variance. The case $2r/\sigma^2=0.75$ remains open. The result concerns exact equality and allows close approximations.
 
-## Changes since [v0.1.0](https://github.com/k-farrell/research/releases/tag/v0.1.0)
+## Two steps in the proof
 
-The draft now treats positive payoff measures, including atoms. Figure 1 explains the stopping estimate. Section 4 separates a general result about equality across maturities from the extreme-rate example. A new [numerical experiment](american-put-verification/REVIEW.md#the-strike-test) found no sign violation at $k=0.75$ on its finite grid. That case remains open.
+1. **A finite counterexample.** Sections 2–3 fix one stock price and vary the time to expiry. Positivity forces a complex approximation that is incompatible with a zero of the normal distribution function. Lean checks the finite example separately for [function payoffs](american-put-verification/lean/PutVerification/Stock.lean#L145) and [positive measures](american-put-verification/lean/PutVerification/Expiry.lean#L78).
+2. **Every positive maturity.** Section 4 shows that initial equality at and above the strike forces equality throughout strict continuation at all maturities. This implication holds for any positive rate ratio. Applying it to the finite example gives Theorem 1.
 
-## Where to start
+## Changes since [v0.2.0](https://github.com/k-farrell/research/releases/tag/v0.2.0)
 
-- **The finite example** in Sections 2–3 stands on its own. Lemma 2 estimates the cost of stopping, and Proposition 3 uses that estimate to rule out a matching payoff on a finite interval.
-- **The extension to every positive maturity** at the same extreme parameter ratio relies on an additional argument. See Section 4 and Lemma 5 in Appendix A, especially equation (14).
+The statement and threshold are unchanged. The [revised paper](american-put-verification/american-put.tex) follows the [Lean proof](american-put-verification/lean/README.md) through the stopping estimate, the complex argument and the extension across maturities. Appendix A uses regularity results from [Reddel, Sukkar and Shublaq](https://github.com/alexreddel/american-put-transcendence/tree/3fe4ef4f0ac3061a2a77cc2017bfff03df907c5a). Appendix B connects the results to the Lean declarations.
 
-Generative AI developed the proposed argument and drafted the manuscript. **Independent mathematical verification is still needed.** The [Python checks](american-put-verification/check_american_put.py) test selected calculations and examples. They do not establish the theorem.
-
-To review one step, [open an issue](https://github.com/k-farrell/research/issues/new) with the page, lemma or equation number and your reasoning. Corrections, counterexamples and relevant references are welcome.
+Generative AI contributed to the original argument, manuscript, formalization and checks. Independent review of the financial definitions and the written mathematics is welcome. Please [open an issue](https://github.com/k-farrell/research/issues/new) with a page, equation or Lean declaration and your reasoning.

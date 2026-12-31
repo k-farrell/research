@@ -1,4 +1,4 @@
-"""Checks for the proposed American put counterexample, 20 December 2026.
+"""Checks for the American put counterexample, v0.3.0.
 
 Run with Python 3.9+ and the standard library. Constants are transcribed.
 These tests do not parse LaTeX or verify the continuous proof.
@@ -53,8 +53,8 @@ def stopping_tree():
 def constants():
     """Rational sufficient conditions, valid for every log L >= ell.
 
-    We use 8/3 < e < 3, pi < 22/7, and 2/3 < log 2 < 1.
-    The last follows by integrating 2/(1-x^2) from 0 to 1/3.
+    The elementary inputs are e > 8/3 and 25/8 < pi < 22/7.
+    Write ell = log L, H = 64 ell, N = L^(1/4), eps = L^(-1/6).
     """
     ell, M, S, R = 10**12, 10**8, 8192, 5200
 
@@ -62,49 +62,42 @@ def constants():
         # c exp(exponent) < L**power since log(c) < bit_length(c).
         check(c > 0 and power > 0 and c.bit_length() + exponent < ell * power, label)
 
-    below(24, 1, "L > 24")  # hence exp(L) >= L^4/24 >= L^3, so k <= L^-3
-    below(M, Q(1, 3), "H_0 > M")
-    below(4, Q(1, 7), "delta < 1/4")
-    below(2, 2-Q(1, 7), "kt and ku below delta")
+    below(24, 1, "L > 24")  # exp(L) >= L^4/24 >= L^3
+    below(2, 2, "2 k L < 1")
+    check(ell >= 32*1000*64, "N >= ell^2/32 >= 1000 H")
+    check(64*ell > 4*(M+1), "d <= u/4 past the cutoff")
+    below(100, Q(1, 6), "eps < 1/100")
+    below((M+2)**2, 3-Q(1, 6), "resolvent loss")
+    below(16, 4-Q(1, 6), "discarded tail")
+    below(10, Q(1, 12), "relative call error", M//2)
+    below(20, Q(1, 24), "final stopping error")
     check(2*Q(22, 7) < Q(8, 3)**2, "sqrt(2 pi) < e")
-    check((S+1)**2 + 2 < M, "unit interval lower bound for Phi(-8192)")
-    C = 2*S + 1  # |ell-L| <= C sqrt(L) for the call estimate
-    below(2*C, Q(1, 2), "L/2 < ell,t < 3L/2")
-    # |sqrt(L/ell)-1| <= 2C/sqrt(L), k ell <= 1, u+|y| <= 2 H_0.
-    below(2*C*S, Q(1, 3), "time rescaling error below L^(-1/6)")
-    check(1 + 3 <= 10, "bound for |d_1-s| in units of L^(-1/6)")
-    below(2*(S+10), Q(1, 2), "d_2 < -sqrt(L)/2")
-    below(2, 2-Q(1, 6), "discount error below L^(-1/6)")
-    check(10 + 2 + 1 <= 20, "call error including tail and discount")
-    below(20, Q(1, 6)-Q(1, 7), "relative call error", M//2)
-    below(2*M, 3-Q(1, 7), "d/m - d below delta")
-    below(2*M, Q(1, 3)-Q(1, 7), "late hit contribution", M//2)
-    check(3*M > 1+M+3 and M*M >= 8*M, "long stops and moment bound")
-    below(20*M*(1+M), Q(1, 3)-Q(1, 7), "first omitted tail term below delta/2")
-    below(18*M, Q(1, 6)-Q(1, 7), "second omitted tail term below delta/2")
-    below(M+3, Q(1, 7)-Q(1, 8), "uniform stopping error")
-    # (1-delta) exp(d) >= exp(M/2)/2 >= M^2/16
-    check(M*M > 16*(1+M+3), "strict continuation")
-    print("PASS  Lemma 2, sufficient inequalities including both stopping tails, exact")
+    check((S+1)**2+2 < M, "unit interval lower bound for Phi(-8192)")
+    # |q-L| <= (S+1) sqrt(2L) and |sqrt(2q)-sqrt(2L)| <= 2(S+1).
+    below(4*(S+1), Q(1, 2), "q between L/2 and 2L")
+    check(2*(S+1) < 20000, "square root difference")
+    check(S*20000+M+2 <= 64*ell, "call numerator at most 2 H")
+    check(S+1 < 64*ell, "d2 <= -N since N^2 >= N + S + 1")
+    # Use exp(10 eps) >= 1+10 eps. Divide both margins by eps.
+    check(9-10*Q(1,100) > 0, "lower boundary comparison")
+    check(7-20*Q(1,100) > 0, "upper boundary comparison")
+    check(Q(M,2)-Q(1,10)>0, "strict continuation at x0")
+    print("PASS  Lemma 2, occupation bounds, call error and boundary comparisons, exact")
 
-    below(4*R*R, Q(1, 2), "w* shift fits inside the real interval")
-    check(S > R+1 and R > 5120, "nested domains")
-    # |w| <= 2L and Re(w) >= L/2 imply sqrt(w*/|w|) <= 2.
-    check(4*R*R + 3 < 2*M, "7 exp(4R^2) < exp(2M)")
+    below(4*R*R, Q(1, 2), "comparison time in the real interval")
+    check(S > R+1 and R > 5120 > 4096, "nested domains")
+    check(4*R*R+3 < 2*M, "kernel multiplier")
     check(5120**2//2 + 14 < M, "Phi and phi on the large disk")
-    below(10**5, 1, "bound for J on the large disk", 3*M)
-    below(6, Q(1, 8)-Q(1, 9), "real bound for J, even with double error")
-    check(90**2//2 + 8 < 90**2, "bound for log |2 Phi|")
-    c = Q(79, 100)
-    check(Q(1, 2) < c*c < Q(7, 11), "lower bound for sqrt(2/pi)")
-    check(c**3/3-c/6 > Q(3, 100) > Q(2, 90), "cubic obstruction")
-    check(2048*(2+Q(1, 2)) == 5120, "outer ellipse")
-    check(32*Q(2, 3) > 21, "interpolation weight")
-    check(-Q(1, 9) + Q(19, 9*21) == -Q(2, 189), "interpolated exponent")
-    check(4096*Q(1, 32) == 128 > 100+1, "inner ellipse via sinh(x) > x")
-    check(100**2//2 + 1 == 5001, "density lower bound using sqrt(2 pi) < e")
-    check(ell*Q(2, 189) > 5001, "Cauchy upper bound below density lower bound")
-    print("PASS  Proposition 3 and Lemma 4, selected complex inequalities, exact")
+    below(10**5, 1, "complex bound for J", 3*M)
+    below(4098, Q(1, 8)-Q(1, 9), "real bound for J")
+    check(202 < 5000, "real part of log(2 Phi) below 10000")
+    check(2*75*10000 == 60000*(100-75), "Borel-Caratheodory bound")
+    check(Q(24*60000,75**4) < Q(1,20) < Q(1,2)*(4-6*Q(16,25)),
+          "fourth derivative contradiction")
+    check(Q(101,4096)**2+Q(202,4096) <= Q(1,20), "half-disk barrier")
+    check(-Q(1,9)+Q(19,9*20) == -Q(1,180), "interpolated exponent")
+    check(ell*Q(1,180) > 5002, "Cauchy upper bound below density lower bound")
+    print("PASS  Proposition 3 and Lemma 4, half-disks and fourth derivative, exact")
 
 
 def zero_certificate():
@@ -191,29 +184,27 @@ def atomic_samples():
     print("PASS  Section 3.1, two atoms, 9 price comparisons and 3 expiry samples")
 
 
-def jump_samples():
-    """Check the sign in (14) with the full K_z on a nonlinear test curve.
+def occupation_samples():
+    """Compare fixed-level occupation integrals with the spatial resolvent.
 
-    Here t=1, b(1)-b(1-v)=0.3 v+0.1 v^2. This tests a local kernel
-    identity. The curve is synthetic and need not be an exercise boundary.
+    Use u = r^2 and composite Simpson quadrature up to u = 625.
+    These are numerical samples at ordinary parameters, without enclosures.
     """
-    def integral(h, n):
-        # Logarithmic quadrature, v=exp(s), truncated at s=-64.
-        def integrand(s):
-            v = math.exp(s)
-            k = 0.2
-            z = h + 0.3*v + 0.1*v*v
-            w = z + (1-k)*v
-            return -w/2 * math.exp(-k*v-w*w/(4*v)) / math.sqrt(4*math.pi*v)
-
-        return math.fsum(integrand(-64+(j+0.5)*64/n) for j in range(n))*64/n
-
-    for n in (4096, 8192):
-        base = integral(0, n)
-        for h in (1e-2, 1e-4, 1e-6, 1e-8):
-            right, left = integral(h, n)-base, integral(-h, n)-base
-            check(abs(right+0.5) < 2*h and abs(left-0.5) < 2*h, "one-sided jump")
-    print(f"PASS  (14) model kernel jumps at h=1e-8, right {right:.9f}, left {left:.9f}")
+    n, end = 16384, 25.
+    step = end/n
+    errors = []
+    for k, d in product((0.2, 0.75, 1.5), (0., 1., 4.)):
+        def integrand(j):
+            r = j*step
+            if j == 0:
+                return 0.
+            return r*math.exp(-k*r*r)*math.erfc(((1-k)*r*r-d)/(2*r))
+        approx = step/3 * (integrand(n) + math.fsum(
+            (4 if j%2 else 2)*integrand(j) for j in range(1,n)))
+        exact = (1-math.expm1(-k*d)/k)/(1+k)
+        errors.append(abs(approx-exact))
+    check(max(errors) < 1e-9, "occupation integral")
+    print(f"PASS  9 occupation integrals, max absolute error {max(errors):.2g}")
 
 
 if __name__ == "__main__":
@@ -222,4 +213,4 @@ if __name__ == "__main__":
     zero_certificate()
     kernel_samples()
     atomic_samples()
-    jump_samples()
+    occupation_samples()
